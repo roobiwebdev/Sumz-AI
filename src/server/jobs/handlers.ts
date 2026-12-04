@@ -7,4 +7,6 @@ import "../imports/worker";
  * WHY:   The runner imports this one file, so a handler can't be forgotten in one entry point.
  * WHERE: src/server/jobs/runner.ts. Add one import line per feature module that registers jobs.
  */
+import "../chat/indexing";
+
 export {};

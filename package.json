@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.109",
+    "@ai-sdk/react": "4.0.167",
     "@better-auth/api-key": "^1.7.29",
     "@mozilla/readability": "^0.6.0",
     "@neondatabase/serverless": "^1.2.0",
