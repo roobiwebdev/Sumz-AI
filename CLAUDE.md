@@ -60,6 +60,7 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 - **Events:** `emitEvent(tx, { type, userId, data })` (`src/server/events.ts`) enqueues an `event.dispatch` job; event names live in `src/lib/events.ts`.
 - **Auth plugins:** API keys (`@better-auth/api-key`, prefix `sumz_live_`) resolved by `requireApiUser(request)` in `src/server/api-auth.ts`; admin plugin (role, ban). Emails in `ADMIN_EMAILS` get the admin role on sign-up and sign-in. The Better Auth CLI is deprecated: keep `src/db/schema/auth.ts` in step with plugins by hand.
 - **Rate limits:** `hitRateLimit(key, limit, windowSeconds)` in `src/server/rate-limit.ts` (Postgres fixed window).
+- **Chat with your library (RAG):** the `summary.embed` job (`src/server/chat/indexing.ts`) chunks each summary + article text (~800 tokens, sentence-aligned overlap), embeds with `embedMany`, swaps the rows in `summary_chunk` (pgvector `vector(1536)` + generated `tsv`) and stamps `summary.indexed_at`. `searchLibrary()` fuses cosine and full-text ranks with RRF (k=60), max 2 chunks per summary, and filters `user_id` in both lists. `POST /api/chat` (session, 10/min rate limit, `CHAT_DAILY_LIMIT` quota) takes only the newest message + `threadId`, loads history from `chat_message`, writes a `data-citations` part, then streams the answer; the model gets no tools and the library is fenced as untrusted text. The UI renders answers as plain text with `[Sn]` chips, never HTML/markdown. Backfill: `enqueueUnindexedSummaries(limit)` via admin-only `POST /api/chat/reindex`. The `vector` extension must exist before the migration (see `CREATE EXTENSION` at the top of it).
 
 ### Single sources of truth (grep these first)
 
@@ -76,6 +77,12 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 | Background jobs                  | `src/server/jobs/*` (`enqueue`, `registerHandler`, `runJobs`, `JOB_KINDS`) |
 | Domain events / webhook names    | `src/server/events.ts` (`emitEvent`), `src/lib/events.ts` (`WEBHOOK_EVENTS`) |
 | Rate limiting                    | `src/server/rate-limit.ts` (`hitRateLimit`)                 |
+| Chat: chunk, embed, backfill     | `src/server/chat/indexing.ts` (`embedSummary`, `embedTexts`, `enqueueUnindexedSummaries`), `chunking.ts` |
+| Chat: hybrid retrieval (RRF)     | `src/server/chat/search.ts` (`searchLibrary`)               |
+| Chat: answer stream + prompt     | `src/server/chat/answer.ts` (`streamAnswer`), route `src/app/api/chat/route.ts` |
+| Chat: threads + messages         | `src/server/chat/threads.ts` (`claimThread`, `loadThreadMessages`, `libraryStatus`) |
+| Chat message type, citations     | `src/lib/chat.ts` (`ChatUIMessage`, `citationSchema`, `splitCitations`, `titleFrom`) |
+| Chat UI                          | `src/components/app/chat/*` (`ChatWorkspace`, `ChatView`, `AnswerText`, `SourceCard`) |
 | Shared input schemas (URLs)      | `src/lib/validation.ts` (`httpUrl`)                         |
 | Labelled summary sentences       | `src/lib/summary-sections.ts` (`splitSummary`)              |
 | App sections nav + page frame    | `src/components/app/app-nav.tsx`, `src/components/app/app-shell.tsx` |
