@@ -1,4 +1,5 @@
 import "server-only";
+import "../imports/worker";
 
 /*
  * SOURCE OF TRUTH KEYWORDS: job handlers index, handler registration, job kinds list
