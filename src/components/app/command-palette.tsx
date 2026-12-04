@@ -4,6 +4,7 @@ import type { Route } from "next";
 import { ArrowRight, Search, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { CommandKeyHint } from "@/components/ui/command-key-hint";
 import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/cn";
 import { httpUrl } from "@/lib/validation";
@@ -84,7 +85,7 @@ export function CommandPalette({ showAdmin }: { showAdmin: boolean }) {
       >
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="truncate">Search or paste a link</span>
-        <Kbd className="ml-auto hidden sm:inline">⌘K</Kbd>
+        <CommandKeyHint className="ml-auto hidden sm:inline" />
       </button>
       <dialog
         ref={dialogRef}

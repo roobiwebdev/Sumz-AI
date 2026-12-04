@@ -6,6 +6,7 @@ import { useRef } from "react";
 import { FormAlert } from "@/components/auth/auth-card";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { CommandKeyHint } from "@/components/ui/command-key-hint";
 import { Kbd } from "@/components/ui/kbd";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -51,7 +52,7 @@ export function SummarizeForm({ url, onUrlChange, pending, configured, error, re
           Summarize an article
         </label>
         <p className="hidden items-center gap-1.5 text-xs text-subtle sm:flex">
-          <Kbd>Enter</Kbd> to summarize <span aria-hidden>·</span> <Kbd>⌘K</Kbd> from anywhere
+          <Kbd>Enter</Kbd> to summarize <span aria-hidden>·</span> <CommandKeyHint /> from anywhere
         </p>
       </div>
       <form onSubmit={submit} className="mt-3 flex flex-col gap-3 sm:flex-row">

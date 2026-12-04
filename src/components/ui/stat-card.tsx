@@ -47,6 +47,7 @@ function DeltaBadge({ delta }: { delta: StatDelta }) {
     <Badge tone={delta.good ? "success" : "danger"}>
       <Arrow className="size-3" aria-hidden />
       {delta.value}
+      <span className="sr-only">{delta.good ? " (improvement)" : " (worse)"}</span>
     </Badge>
   );
 }
