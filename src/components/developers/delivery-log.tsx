@@ -65,9 +65,14 @@ export function DeliveryLog({ deliveries, endpoints }: { deliveries: DeliveryVie
               </option>
             ))}
           </select>
-          <Button variant="outline" size="sm" className="size-9 px-0" aria-label="Refresh delivery log" onClick={() => startRefresh(() => router.refresh())}>
+          <button
+            type="button"
+            aria-label="Refresh delivery log"
+            onClick={() => startRefresh(() => router.refresh())}
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface/60 text-foreground transition-colors hover:bg-surface-raised"
+          >
             <RefreshCw className={refreshing ? "size-4 animate-spin" : "size-4"} aria-hidden />
-          </Button>
+          </button>
         </div>
       }
     >

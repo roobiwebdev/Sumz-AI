@@ -22,10 +22,9 @@ export function ConfirmButton({ label, confirmLabel, prompt, onConfirm, disabled
   return (
     <span role="group" aria-label={prompt} className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-danger/30 bg-danger/10 py-0.5 pr-0.5 pl-3 text-xs text-danger">
       {prompt}
-      <Button
-        size="sm"
-        className="h-7 bg-danger px-3 text-background hover:bg-danger/90"
-        variant="secondary"
+      <button
+        type="button"
+        className="h-7 rounded-full bg-danger px-3 text-xs font-semibold text-background transition-colors hover:bg-danger/90"
         autoFocus
         onClick={() => {
           setAsking(false);
@@ -33,7 +32,7 @@ export function ConfirmButton({ label, confirmLabel, prompt, onConfirm, disabled
         }}
       >
         {confirmLabel}
-      </Button>
+      </button>
       <Button variant="ghost" size="sm" className="h-7 px-3" onClick={() => setAsking(false)}>
         Cancel
       </Button>

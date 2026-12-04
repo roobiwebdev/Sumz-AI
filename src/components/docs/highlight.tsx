@@ -6,7 +6,7 @@ const TOKEN = new RegExp(
   [
     String.raw`(?<comment>\/\/[^\n]*|(?:^|(?<=\s))#[^\n]*)`,
     String.raw`(?<string>"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\x60(?:[^\x60\\]|\\.)*\x60)`,
-    String.raw`(?<keyword>\b(?:const|let|import|from|export|function|return|await|async|if|else|new|true|false|null|throw|for|of)\b)`,
+    String.raw`(?<keyword>(?<!\.)\b(?:const|let|import|from|export|function|return|await|async|if|else|new|true|false|null|throw|for|of)\b)`,
     String.raw`(?<number>\b\d+(?:\.\d+)?\b)`,
     String.raw`(?<flag>(?<=\s)--?[a-zA-Z][\w-]*)`,
   ].join("|"),

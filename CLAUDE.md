@@ -60,6 +60,8 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 - **Events:** `emitEvent(tx, { type, userId, data })` (`src/server/events.ts`) enqueues an `event.dispatch` job; event names live in `src/lib/events.ts`.
 - **Auth plugins:** API keys (`@better-auth/api-key`, prefix `sumz_live_`) resolved by `requireApiUser(request)` in `src/server/api-auth.ts`; admin plugin (role, ban). Emails in `ADMIN_EMAILS` get the admin role on sign-up and sign-in. The Better Auth CLI is deprecated: keep `src/db/schema/auth.ts` in step with plugins by hand.
 - **Rate limits:** `hitRateLimit(key, limit, windowSeconds)` in `src/server/rate-limit.ts` (Postgres fixed window).
+- **Public API (`/api/v1`):** every route is wrapped in `withApiKey(route, handler)` (`src/server/api/with-api-key.ts`): Bearer key → 401, per-key limit `API_RATE_LIMIT_PER_MINUTE` → 429 + `Retry-After`, `X-Request-Id`, `X-RateLimit-*`, error shape `{ error: { type, code, message, param?, request_id } }`, a 500 catch-all and one `api_request` ledger row. Handlers return `{ status, body }` or throw `ApiError`. `POST /v1/summaries` honours `Idempotency-Key` (`idempotency_key` table, 24h; reused key + different body → 422, in flight → 409; 429/5xx aren't stored). Failure codes map to HTTP in `summarizeFailureToApiError` (quota → 429 until midnight UTC, bad links → 422, AI → 503). Zod schemas in `src/server/api/schemas.ts` are registered in a private registry and generate `/api/v1/openapi.json`; human docs at `/docs/api`.
+- **Webhooks (`src/server/webhooks/*`):** `event.dispatch` fans an event out to the owner's enabled, subscribed endpoints (one `webhook_delivery` row + one `webhook.deliver` job each; unique (endpoint, event)). Deliveries POST through `safeFetch` (no redirects, 10s, 4KB read) with `Sumz-Signature: t=,v1=` (HMAC-SHA256 of `t.body`; two v1 values during the 24h rotation overlap). 2xx succeeds, 4xx except 408/429 fails permanently, anything else retries on `RETRY_SCHEDULE_MS` (1m → 24h, 10 attempts, scheduled by the handler so `next_attempt_at` is exact). 20 consecutive failed attempts disable the endpoint and email the owner. Secrets are AES-256-GCM encrypted with `WEBHOOK_ENCRYPTION_KEY`. Endpoint URLs must be public (https in production); `WEBHOOK_ALLOW_PRIVATE_URLS=true` lets a local receiver work outside production only.
 
 ### Single sources of truth (grep these first)
 
@@ -88,6 +90,15 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 | Hero film timing (beats, cursor, captions, sound cues) | `src/components/landing/film/script.ts` |
 | Shared rAF loop + visible-only clocks | `src/components/landing/film/frame.ts` (`onFrame`, `whileVisible`, `useLoop`) |
 | Safe post-login redirects        | `src/lib/safe-redirect.ts`                                  |
+| Public API wrapper, errors, request ids | `src/server/api/with-api-key.ts` (`withApiKey`), `src/server/api/errors.ts` (`ApiError`) |
+| Public API schemas + OpenAPI     | `src/server/api/schemas.ts` (`apiRegistry`), `src/server/api/openapi.ts` |
+| Idempotency-Key handling         | `src/server/api/idempotency.ts` (`withIdempotency`)         |
+| API summary shape, pagination, error mapping | `src/server/api/summaries.ts` (`toSummaryObject`, `listSummaryPage`, `summarizeFailureToApiError`) |
+| API keys list/create/revoke, usage chart data | `src/server/developers.ts`                    |
+| Webhook endpoints + delivery log | `src/server/webhooks/endpoints.ts`                          |
+| Webhook signing, secrets, delivery, retries | `src/server/webhooks/secrets.ts`, `deliver.ts` (`RETRY_SCHEDULE_MS`), `dispatch.ts` |
+| Developer settings UI            | `src/components/developers/*`, `src/app/app/developers/*`   |
+| API docs page + code samples     | `src/components/docs/*` (`apiExamples`), `src/app/docs/api/page.tsx` |
 
 ## 3. TypeScript
 
