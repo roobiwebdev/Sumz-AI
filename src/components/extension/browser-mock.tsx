@@ -2,7 +2,9 @@
 
 import { Copy, ExternalLink, Lock, Sparkles } from "lucide-react";
 import { motion } from "motion/react";
+import { DEPTH_SHADOW } from "@/components/landing/depth";
 import { LogoMark } from "@/components/ui/logo";
+import { cn } from "@/lib/cn";
 
 const MOCK_ARTICLE = {
   host: "longreads.example",
@@ -29,12 +31,14 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export function BrowserMock() {
   return (
     <div className="relative mx-auto w-full max-w-5xl">
-      <div aria-hidden className="pointer-events-none absolute -inset-x-10 -top-10 -bottom-16 -z-10 bg-aurora opacity-20" />
-      <div className="overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-2xl shadow-black/60" role="img" aria-label="The Sumz side panel next to an article, showing a three-sentence summary">
-        <WindowBar />
-        <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_300px]">
-          <ArticleColumn />
-          <PanelColumn />
+      <div aria-hidden className="pointer-events-none absolute -inset-x-10 -top-10 -bottom-16 -z-10 bg-aurora opacity-20 [[data-theme=light]_&]:opacity-10" />
+      <div className={cn("glass rounded-[1.75rem] p-1.5 sm:p-2.5", DEPTH_SHADOW)}>
+        <div className="overflow-hidden rounded-[1.25rem] border border-border bg-surface" role="img" aria-label="The Sumz side panel next to an article, showing a three-sentence summary">
+          <WindowBar />
+          <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_300px]">
+            <ArticleColumn />
+            <PanelColumn />
+          </div>
         </div>
       </div>
     </div>
@@ -61,7 +65,7 @@ function WindowBar() {
 function ArticleColumn() {
   return (
     <div className="hidden min-w-0 border-r border-border p-8 sm:block" aria-hidden>
-      <p className="text-xs font-semibold tracking-[0.16em] text-brand uppercase">{MOCK_ARTICLE.kicker}</p>
+      <p className="font-mono text-[11px] tracking-wider text-brand uppercase">{MOCK_ARTICLE.kicker}</p>
       <p className="mt-3 font-display text-3xl leading-tight font-bold">{MOCK_ARTICLE.title}</p>
       <div className="mt-6 h-40 rounded-xl bg-linear-to-br from-surface-raised to-background ring-1 ring-border" />
       <div className="mt-6 space-y-2.5">
@@ -101,7 +105,7 @@ function PanelColumn() {
               viewport={{ once: true, margin: "-40px" }}
               transition={{ duration: 0.6, delay: 0.5 + index * 0.35, ease: EASE }}
             >
-              <dt className="text-[10px] font-semibold tracking-[0.14em] text-brand uppercase">{section.label}</dt>
+              <dt className="font-mono text-[10px] tracking-wider text-brand uppercase">{section.label}</dt>
               <dd className="mt-0.5 text-[13px] leading-relaxed text-foreground/90">{section.text}</dd>
             </motion.div>
           ))}
@@ -110,7 +114,7 @@ function PanelColumn() {
           <span className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full border border-border-strong">
             <Copy className="size-3.5" /> Copy
           </span>
-          <span className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-brand-gradient text-background">
+          <span className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-brand-gradient text-on-brand">
             <ExternalLink className="size-3.5" /> Open in Sumz
           </span>
         </div>

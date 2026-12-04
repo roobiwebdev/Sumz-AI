@@ -59,15 +59,13 @@ export default function FilmShowcase() {
   const chapterIndex = CHAPTERS.findLastIndex((c) => t >= c.t);
 
   return (
-    <div className="relative mx-auto w-full max-w-6xl">
-      <div className="pointer-events-none absolute -inset-x-6 -top-10 bottom-10 -z-10 bg-aurora opacity-25" />
-
+    <div className="relative w-full">
       <div className="relative">
         <div
           ref={frameRef}
           role="img"
           aria-label={NARRATION}
-          className="relative w-full overflow-hidden rounded-2xl bg-background shadow-[0_50px_120px_-30px_rgb(0_0_0/0.9)] ring-1 ring-border-strong"
+          className="relative w-full overflow-hidden rounded-[1.25rem] bg-background ring-1 ring-border"
           style={{ aspectRatio: `${STAGE.w} / ${STAGE.h}` }}
         >
           <div
@@ -102,7 +100,7 @@ export default function FilmShowcase() {
 
       <Caption t={t} className="mt-3 min-h-[3rem] px-2 text-center font-display text-base font-semibold text-balance sm:hidden" />
 
-      <div className="mt-3 flex items-center gap-2 sm:mt-4">
+      <div className="flex items-center gap-2 px-1 pt-2.5 pb-1 sm:px-1.5 sm:pt-3">
         <button
           type="button"
           onClick={player.toggle}

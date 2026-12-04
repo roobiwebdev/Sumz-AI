@@ -53,16 +53,20 @@ export default async function PrivacyPage() {
   return (
     <>
       <Nav signedIn={signedIn} />
-      <main className="px-4 pt-36 pb-24 sm:pt-44">
+      <main className="relative isolate px-4 pt-36 pb-24 sm:pt-44">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-stars opacity-60 [[data-theme=light]_&]:hidden" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-beams" />
         <article className="mx-auto max-w-2xl">
-          <p className="text-xs font-semibold tracking-[0.2em] text-brand uppercase">Privacy</p>
-          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">Your reading stays yours</h1>
+          <p className="font-mono text-[11px] tracking-wider text-brand uppercase">Privacy</p>
+          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+            Your reading <span className="text-gradient-brand">stays yours</span>
+          </h1>
           <p className="mt-4 text-muted">
             This page explains what Sumz AI and the <Link href="/extension" className="text-foreground underline underline-offset-4">Sumz browser extension</Link> collect and why. Last updated {UPDATED}.
           </p>
           {SECTIONS.map((section) => (
-            <section key={section.title} className="mt-12">
-              <h2 className="font-display text-2xl font-bold">{section.title}</h2>
+            <section key={section.title} className="card-surface mt-6 rounded-3xl p-6 first-of-type:mt-12 sm:p-8">
+              <h2 className="font-display text-2xl font-bold tracking-tight">{section.title}</h2>
               <ul className="mt-4 space-y-3">
                 {section.items.map((item) => (
                   <li key={item} className="flex gap-3 text-muted">
@@ -73,7 +77,7 @@ export default async function PrivacyPage() {
               </ul>
             </section>
           ))}
-          <section className="mt-12 rounded-3xl border border-border bg-surface p-6">
+          <section className="glow-card mt-6 rounded-3xl p-6 sm:p-8">
             <h2 className="font-display text-xl font-bold">Questions</h2>
             <p className="mt-2 text-muted">
               Open an issue on the project&apos;s{" "}

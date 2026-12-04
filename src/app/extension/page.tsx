@@ -1,10 +1,11 @@
-import { BookmarkCheck, Download, Gauge, Keyboard, MousePointerClick, ScanText, ShieldCheck } from "lucide-react";
+import { BookmarkCheck, Download, Gauge, Keyboard, MousePointerClick, Puzzle, ScanText, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BrowserMock } from "@/components/extension/browser-mock";
 import { Footer } from "@/components/landing/footer";
 import { Nav } from "@/components/landing/nav";
 import { Reveal, SectionHeading } from "@/components/landing/reveal";
+import { GlowCta } from "@/components/landing/sections/final-cta";
 import { ButtonLink, buttonStyles } from "@/components/ui/button";
 import { EXTENSION_DOWNLOADS } from "@/lib/extension-downloads";
 import { getSession } from "@/server/session";
@@ -45,14 +46,15 @@ export default async function ExtensionPage() {
     <>
       <Nav signedIn={signedIn} />
       <main>
-        <section className="relative overflow-hidden px-4 pt-36 pb-16 sm:pt-44 sm:pb-24">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-grid opacity-40" />
+        <section className="relative isolate overflow-hidden px-4 pt-36 pb-16 sm:pt-44 sm:pb-24">
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[720px] bg-stars opacity-70 [[data-theme=light]_&]:hidden" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[680px] bg-beams" />
           <Reveal className="mx-auto max-w-3xl text-center">
-            <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-3 py-1.5 text-xs text-muted">
-              <span className="rounded-full bg-brand/15 px-2 py-0.5 font-semibold text-brand">New</span>
+            <p className="inline-flex items-center gap-2 rounded-lg border border-border bg-foreground/[0.03] px-3 py-1.5 text-xs text-muted">
+              <Puzzle className="size-3.5 text-brand" aria-hidden />
               Sumz for Chrome and Firefox
             </p>
-            <h1 className="mt-7 font-display text-5xl leading-[1.04] font-black tracking-tight text-balance sm:text-7xl">
+            <h1 className="mt-6 font-display text-5xl leading-[1.05] font-bold tracking-tight text-balance sm:text-7xl">
               The gist of any page, <span className="text-gradient-brand">without leaving it.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-lg text-pretty text-muted">
@@ -76,9 +78,8 @@ export default async function ExtensionPage() {
           <div className="mx-auto mt-14 grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((feature, index) => (
               <Reveal key={feature.title} delay={(index % 3) * 0.08}>
-                <div className="group relative h-full overflow-hidden rounded-3xl border border-border bg-surface p-6 transition-colors hover:border-border-strong">
-                  <div className="absolute -top-16 -right-16 size-40 rounded-full bg-brand/10 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100" />
-                  <span className="inline-flex rounded-xl border border-border bg-surface-raised p-2.5 text-brand">
+                <div className="card-surface h-full rounded-3xl p-6 transition-colors hover:border-border-strong">
+                  <span className="inline-flex rounded-2xl border border-border bg-surface-raised p-2.5 text-brand">
                     <feature.icon className="size-5" aria-hidden />
                   </span>
                   <h3 className="mt-5 font-display text-lg font-bold">{feature.title}</h3>
@@ -93,20 +94,20 @@ export default async function ExtensionPage() {
           <SectionHeading eyebrow="Install" title={<>Running in <span className="text-gradient-brand">two minutes</span></>} description="Sumz isn't in the Chrome Web Store yet, so you load it yourself. It's the same build we'll publish." />
           <ol className="mx-auto mt-14 grid max-w-6xl grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step, index) => (
-              <Reveal key={step.title} delay={index * 0.08}>
-                <li className="h-full list-none rounded-3xl border border-border bg-surface p-6">
-                  <span className="font-display text-4xl font-black text-gradient-brand">0{index + 1}</span>
-                  <h3 className="mt-4 font-display text-lg font-bold">{step.title}</h3>
+              <li key={step.title} className="min-w-0">
+                <Reveal delay={index * 0.08} className="card-surface h-full rounded-3xl p-6">
+                  <span className="inline-flex size-9 items-center justify-center rounded-xl bg-brand/12 font-mono text-sm text-brand">0{index + 1}</span>
+                  <h3 className="mt-5 font-display text-lg font-bold">{step.title}</h3>
                   <p className="mt-1.5 text-sm text-muted">{step.body}</p>
-                </li>
-              </Reveal>
+                </Reveal>
+              </li>
             ))}
           </ol>
-          <Reveal className="mx-auto mt-8 flex max-w-6xl flex-col items-start justify-between gap-4 rounded-3xl border border-border bg-surface-raised/60 p-6 sm:flex-row sm:items-center">
+          <Reveal className="glow-card mx-auto mt-8 flex max-w-6xl flex-col items-start justify-between gap-4 rounded-3xl p-6 sm:flex-row sm:items-center">
             <div>
               <p className="font-semibold">Using Firefox?</p>
               <p className="mt-1 text-sm text-muted">
-                Download the Firefox build, open <code className="rounded bg-background px-1.5 py-0.5 text-xs">about:debugging</code>, choose This Firefox → Load Temporary Add-on and pick the zip.
+                Download the Firefox build, open <code className="rounded-md bg-surface-raised px-1.5 py-0.5 font-mono text-xs">about:debugging</code>, choose This Firefox → Load Temporary Add-on and pick the zip.
               </p>
             </div>
             <DownloadLink href={EXTENSION_DOWNLOADS.firefox} label="Firefox build" variant="outline" />
@@ -115,12 +116,12 @@ export default async function ExtensionPage() {
 
         <section className="px-4 py-20 sm:py-28">
           <SectionHeading eyebrow="Permissions" title={<>Asks for as little <span className="text-gradient-brand">as possible</span></>} description="Every permission the extension requests, and what it's for." />
-          <Reveal className="mx-auto mt-12 max-w-3xl overflow-hidden rounded-3xl border border-border bg-surface">
+          <Reveal className="card-surface mx-auto mt-12 max-w-3xl overflow-hidden rounded-3xl">
             <dl className="divide-y divide-border">
               {PERMISSIONS.map((permission) => (
                 <div key={permission.name} className="grid grid-cols-1 gap-1 px-6 py-4 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-6">
                   <dt>
-                    <code className="text-sm font-semibold text-brand">{permission.name}</code>
+                    <code className="font-mono text-sm text-brand">{permission.name}</code>
                   </dt>
                   <dd className="text-sm text-muted">{permission.why}</dd>
                 </div>
@@ -132,24 +133,19 @@ export default async function ExtensionPage() {
           </p>
         </section>
 
-        <section className="px-4 pb-24 sm:pb-32">
-          <Reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-border bg-surface px-6 py-16 text-center sm:py-20">
-            <div className="pointer-events-none absolute inset-0 bg-grid opacity-30" />
-            <div className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-full max-w-2xl -translate-x-1/2 bg-aurora opacity-30" />
-            <div className="relative">
-              <h2 className="font-display text-4xl font-black tracking-tight text-balance sm:text-5xl">
-                Summarize your next tab <span className="text-gradient-brand">in one keystroke.</span>
-              </h2>
-              <p className="mx-auto mt-4 max-w-lg text-muted">You need a free Sumz account to connect the extension.</p>
-              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <DownloadLink href={EXTENSION_DOWNLOADS.chrome} label="Download for Chrome" />
-                <ButtonLink href={signedIn ? "/app" : "/sign-up"} variant="outline" size="lg" className="w-full sm:w-auto">
-                  {signedIn ? "Open your library" : "Create a free account"}
-                </ButtonLink>
-              </div>
-            </div>
-          </Reveal>
-        </section>
+        <GlowCta
+          title={
+            <>
+              Summarize your next tab <span className="text-gradient-brand">in one keystroke.</span>
+            </>
+          }
+          body="You need a free Sumz account to connect the extension."
+        >
+          <DownloadLink href={EXTENSION_DOWNLOADS.chrome} label="Download for Chrome" />
+          <ButtonLink href={signedIn ? "/app" : "/sign-up"} variant="outline" size="lg" className="w-full sm:w-auto">
+            {signedIn ? "Open your library" : "Create a free account"}
+          </ButtonLink>
+        </GlowCta>
       </main>
       <Footer />
     </>

@@ -6,6 +6,8 @@ import { ARTICLE, ArticlePage } from "./mock/article-page";
 import { Cursor } from "./mock/cursor";
 import { Keycaps } from "./mock/keycaps";
 import { SumzApp } from "./mock/sumz-app";
+import { DEPTH_SHADOW } from "../depth";
+import { cn } from "@/lib/cn";
 import {
   CONTENT,
   MENUBAR_H,
@@ -71,7 +73,7 @@ function Browser({ t }: { t: number }) {
 
   return (
     <div
-      className="absolute overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-[0_40px_120px_-20px_rgb(0_0_0/0.85)]"
+      className={cn("absolute overflow-hidden rounded-2xl border border-border-strong bg-surface", DEPTH_SHADOW)}
       style={{ left: WINDOW.x, top: WINDOW.y, width: WINDOW.w, height: WINDOW.h }}
     >
       <div className="relative bg-surface" style={{ height: TABS_H }}>

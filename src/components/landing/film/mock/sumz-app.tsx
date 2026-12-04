@@ -1,5 +1,6 @@
 import { ArrowUp, Check, Clock, Copy, ExternalLink, Link2, Trash2 } from "lucide-react";
 import { LogoMark } from "@/components/ui/logo";
+import { FLOAT_SHADOW } from "../../depth";
 import { clamp, easeInOut, easeOut, easeOutBack, envelope, lerp, span, typed } from "../ease";
 import { APP, CLUTTER, CONTENT, HISTORY_SCROLL, T, USAGE, phase, usageLeft, wordsRead } from "../script";
 import { ARTICLE, ArticlePage, peelAt } from "./article-page";
@@ -96,7 +97,7 @@ function UrlInput({ t }: { t: number }) {
 
   return (
     <div
-      className="absolute flex items-center rounded-2xl border bg-surface shadow-xl shadow-black/40"
+      className={`absolute flex items-center rounded-2xl border bg-surface ${FLOAT_SHADOW}`}
       style={{
         left: APP.x,
         top: APP.inputY,
@@ -185,7 +186,7 @@ function ReadingPanel({ t }: { t: number }) {
 
   return (
     <div
-      className="absolute flex gap-7 rounded-3xl border border-border bg-surface/90 p-6 shadow-2xl shadow-black/40"
+      className={`absolute flex gap-7 rounded-3xl border border-border bg-surface/90 p-6 ${FLOAT_SHADOW}`}
       style={{
         left: APP.x,
         top: APP.cardY,
@@ -254,7 +255,7 @@ function SummaryCard({ t }: { t: number }) {
 
   return (
     <div
-      className="absolute rounded-3xl border border-border bg-surface/95 p-6 shadow-2xl shadow-black/50"
+      className={`absolute rounded-3xl border border-border bg-surface/95 p-6 ${FLOAT_SHADOW}`}
       style={{
         left: APP.x,
         top: APP.cardY,
