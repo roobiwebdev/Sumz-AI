@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Eye, Globe2, Link2Off, Lock, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Eye, Globe2, Link2Off, Lock, Share2, X } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { shareStateAction, shareSummaryAction, unshareSummaryAction } from "@/app/app/actions";
 import { FormAlert } from "@/components/auth/auth-card";
@@ -47,7 +47,7 @@ export function ShareDialog({
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
       aria-labelledby="share-dialog-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl border border-border bg-surface p-0 text-foreground shadow-2xl shadow-black/70 backdrop:bg-background/75 backdrop:backdrop-blur-sm"
+      className="m-auto w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-3xl p-0 text-foreground glow-card shadow-2xl backdrop:bg-background/70 backdrop:backdrop-blur-md"
     >
       {target ? <ShareDialogBody key={target.id} target={target} onSlugChange={onSlugChange} /> : null}
     </dialog>
@@ -84,17 +84,22 @@ function ShareDialogBody({ target, onSlugChange }: { target: Target; onSlugChang
   return (
     <div className="p-6 sm:p-7">
       <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h2 id="share-dialog-title" className="font-display text-lg font-bold">
-            Share summary
-          </h2>
-          <p className="mt-1 truncate text-sm text-subtle">{target.title}</p>
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-raised text-brand">
+            <Share2 aria-hidden className="size-[18px]" />
+          </span>
+          <div className="min-w-0">
+            <h2 id="share-dialog-title" className="font-display text-lg font-bold tracking-tight">
+              Share summary
+            </h2>
+            <p className="mt-0.5 truncate text-sm text-muted">{target.title}</p>
+          </div>
         </div>
         <form method="dialog">
           <button
             type="submit"
             aria-label="Close"
-            className="inline-flex size-9 items-center justify-center rounded-full text-subtle transition-colors hover:bg-surface-raised hover:text-foreground"
+            className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-surface text-muted transition-colors hover:bg-surface-raised hover:text-foreground"
           >
             <X className="size-4" />
           </button>
@@ -130,15 +135,15 @@ function LoadingState() {
 function PrivateState({ pending, onShare }: { pending: boolean; onShare: () => void }) {
   return (
     <div>
-      <div className="flex gap-3 rounded-2xl border border-border bg-surface-raised/60 p-4">
-        <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-subtle" />
+      <div className="flex gap-3 rounded-2xl border border-border bg-surface-raised/70 p-4">
+        <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />
         <p className="text-sm text-muted">
           This summary is private. A public link shows its title, the three sentences and a link to the original.
           Your name, email and the article text stay private.
         </p>
       </div>
       <Button onClick={onShare} disabled={pending} className="mt-5 w-full">
-        {pending ? <Spinner className="size-4 border-background border-r-transparent" /> : <Globe2 className="size-4" />}
+        {pending ? <Spinner className="size-4 border-on-brand border-r-transparent" /> : <Globe2 className="size-4" />}
         Create public link
       </Button>
     </div>
@@ -149,10 +154,11 @@ function SharedState({ url, state, pending, onStop }: { url: string; state: Shar
   const { copied, copy } = useCopy();
   return (
     <div>
-      <label htmlFor="share-url" className="text-xs font-semibold tracking-[0.18em] text-subtle uppercase">
-        Public link
+      <label htmlFor="share-url" className="inline-flex items-center gap-2 font-mono text-[11px] tracking-wider text-muted uppercase">
+        <span aria-hidden className="size-1.5 rounded-full bg-success" />
+        Public link is live
       </label>
-      <div className="mt-2 flex items-center gap-2 rounded-2xl border border-border-strong bg-background p-1.5 pl-4">
+      <div className="mt-2 flex items-center gap-2 rounded-xl border border-border-strong bg-background/60 p-1.5 pl-4 transition-shadow focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/15">
         <input
           id="share-url"
           readOnly
@@ -172,10 +178,11 @@ function SharedState({ url, state, pending, onStop }: { url: string; state: Shar
       </dl>
 
       <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-        <a href={url} target="_blank" rel="noopener noreferrer" className={buttonStyles("outline", "md", "flex-1")}>
+        <a href={url} target="_blank" rel="noopener noreferrer" className={buttonStyles("outline", "md", "sm:flex-1")}>
           Open page
+          <ArrowUpRight aria-hidden className="size-4" />
         </a>
-        <Button variant="ghost" onClick={onStop} disabled={pending} className="flex-1 text-danger hover:bg-danger/10 hover:text-danger">
+        <Button variant="ghost" onClick={onStop} disabled={pending} className="text-danger hover:bg-danger/10 hover:text-danger sm:flex-1">
           {pending ? <Spinner className="size-4 border-danger border-r-transparent" /> : <Link2Off className="size-4" />}
           Stop sharing
         </Button>
@@ -187,12 +194,12 @@ function SharedState({ url, state, pending, onStop }: { url: string; state: Shar
 
 function Stat({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface-raised/60 px-4 py-3">
-      <dt className="flex items-center gap-1.5 text-xs text-subtle">
+    <div className="rounded-2xl border border-border bg-surface-raised/70 px-4 py-3">
+      <dt className="flex items-center gap-1.5 text-xs text-muted">
         {icon}
         {label}
       </dt>
-      <dd className="mt-1 font-display text-xl font-bold tabular-nums">{value}</dd>
+      <dd className="mt-1 font-display text-lg font-bold whitespace-nowrap tabular-nums sm:text-xl">{value}</dd>
     </div>
   );
 }

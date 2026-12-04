@@ -42,7 +42,7 @@ export function ForgotPasswordForm() {
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" error={error ?? undefined} />
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
-        {pending ? <Spinner className="size-4 border-background border-r-transparent" /> : null}
+        {pending ? <Spinner className="size-4 border-on-brand border-r-transparent" /> : null}
         Send reset link
       </Button>
     </form>
@@ -74,7 +74,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <Field label="New password" name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" />
       <Field label="Confirm new password" name="confirm" type="password" autoComplete="new-password" placeholder="Type it again" />
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
-        {pending ? <Spinner className="size-4 border-background border-r-transparent" /> : null}
+        {pending ? <Spinner className="size-4 border-on-brand border-r-transparent" /> : null}
         Set new password
       </Button>
       <p className="text-center text-sm text-muted">

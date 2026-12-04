@@ -11,8 +11,9 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
   return (
     <input
       className={cn(
-        "h-11 w-full rounded-xl border border-border bg-surface px-4 text-sm text-foreground placeholder:text-subtle transition-colors",
-        "focus:border-brand/70 focus:outline-none focus:ring-4 focus:ring-brand/10 aria-invalid:border-danger/70",
+        "h-11 w-full rounded-xl border border-border-strong bg-surface px-4 text-base text-foreground placeholder:text-subtle transition-[border-color,box-shadow] duration-150 sm:text-sm",
+        "hover:border-subtle focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15",
+        "aria-invalid:border-danger aria-invalid:focus:ring-danger/15 disabled:cursor-not-allowed disabled:opacity-60",
         className,
       )}
       {...props}
@@ -27,7 +28,7 @@ export function Field({ label, error, hint, id, name, ...props }: FieldProps) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <label htmlFor={fieldId} className="text-sm font-medium text-foreground/90">
+        <label htmlFor={fieldId} className="text-sm font-medium text-foreground">
           {label}
         </label>
         {hint}
@@ -40,7 +41,7 @@ export function Field({ label, error, hint, id, name, ...props }: FieldProps) {
         {...props}
       />
       {error ? (
-        <p id={`${fieldId}-error`} className="text-xs text-danger">
+        <p id={`${fieldId}-error`} role="alert" className="text-xs font-medium text-danger">
           {error}
         </p>
       ) : null}

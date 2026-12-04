@@ -63,7 +63,7 @@ export function SignUpForm({ googleEnabled }: { googleEnabled: boolean }) {
         <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email} />
         <Field label="Password" name="password" type="password" autoComplete="new-password" placeholder="At least 8 characters" error={errors.password} />
         <Button type="submit" size="lg" className="mt-2 w-full" disabled={pending}>
-          {pending ? <Spinner className="size-4 border-background border-r-transparent" /> : null}
+          {pending ? <Spinner className="size-4 border-on-brand border-r-transparent" /> : null}
           Create account
         </Button>
         <p className="text-center text-xs text-subtle">

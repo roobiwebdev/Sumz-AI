@@ -83,7 +83,7 @@ export function SignInForm({ googleEnabled, next, initialError }: { googleEnable
           }
         />
         <Button type="submit" size="lg" className="mt-2 w-full" disabled={pending}>
-          {pending ? <Spinner className="size-4 border-background border-r-transparent" /> : null}
+          {pending ? <Spinner className="size-4 border-on-brand border-r-transparent" /> : null}
           Sign in
         </Button>
       </form>
