@@ -31,7 +31,7 @@ export function ThreadList({ threads, activeId, onDeleted }: ThreadListProps) {
             <span className="truncate font-medium">{active?.title ?? "New conversation"}</span>
           </span>
           <span className="flex shrink-0 items-center gap-1 text-xs text-subtle">
-            {threads.length} chats
+            {threads.length} {threads.length === 1 ? "chat" : "chats"}
             <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
           </span>
         </summary>

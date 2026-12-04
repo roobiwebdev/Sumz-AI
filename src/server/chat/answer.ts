@@ -51,7 +51,7 @@ export type AnswerInput = {
 export async function streamAnswer(input: AnswerInput): Promise<Response> {
   const timer = startTimer();
   const hits = await searchLibrary(input.userId, retrievalQuery(input), SOURCES_PER_ANSWER);
-  const citations = toCitations(hits);
+  const citations = toCitations(hits, messageText(input.question));
   const settle = settleOnce(input.usageEventId, timer, citations.length);
   const messages = [...input.history.slice(-HISTORY_MESSAGES), input.question];
   const { model, modelId } = chatModel();
@@ -88,13 +88,13 @@ function retrievalQuery(input: AnswerInput): string {
   return previousQuestion ? `${current}\n${messageText(previousQuestion)}` : current;
 }
 
-function toCitations(hits: LibraryHit[]): Citation[] {
+function toCitations(hits: LibraryHit[], question: string): Citation[] {
   return hits.map((hit, index) => ({
     n: index + 1,
     summaryId: hit.summaryId,
     title: hit.title ?? hostnameOf(hit.url),
     url: hit.url,
-    snippet: snippetOf(hit.text),
+    snippet: snippetOf(hit.text, question),
   }));
 }
 
@@ -111,12 +111,39 @@ function fenceSafe(text: string): string {
   return text.replace(/<\/?(library|source)\b[^>]*>/gi, "");
 }
 
-function snippetOf(text: string): string {
+const sentenceSegmenter = new Intl.Segmenter("en", { granularity: "sentence" });
+const MIN_TERM_CHARS = 4;
+
+// Start the snippet at the sentence that shares the most words with the question, so the card shows
+// the passage that answers it rather than whatever the chunk happened to begin with.
+function snippetOf(text: string, question: string): string {
   const clean = text
     .replace(/\[\s*\d+\s*\]|^\d+\]\s*/g, "")
     .replace(/\s+/g, " ")
     .trim();
-  return clean.length <= SNIPPET_CHARS ? clean : `${clean.slice(0, SNIPPET_CHARS).replace(/\s+\S*$/, "")}…`;
+  const sentences = [...sentenceSegmenter.segment(clean)].map(({ segment }) => segment);
+  const start = bestSentenceIndex(sentences, questionTerms(question));
+  const passage = sentences.slice(start).join("").trim();
+  const snippet = passage.length <= SNIPPET_CHARS ? passage : `${passage.slice(0, SNIPPET_CHARS).replace(/\s+\S*$/, "")}…`;
+  return start > 0 ? `…${snippet}` : snippet;
+}
+
+function questionTerms(question: string): string[] {
+  return (question.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((term) => term.length >= MIN_TERM_CHARS);
+}
+
+function bestSentenceIndex(sentences: string[], terms: string[]): number {
+  let best = 0;
+  let bestScore = 0;
+  sentences.forEach((sentence, index) => {
+    const lower = sentence.toLowerCase();
+    const score = terms.filter((term) => lower.includes(term)).length;
+    if (score > bestScore) {
+      best = index;
+      bestScore = score;
+    }
+  });
+  return best;
 }
 
 function sumUsage(usages: LanguageModelUsage[]): LanguageModelUsage | null {
