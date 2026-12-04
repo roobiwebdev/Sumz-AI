@@ -32,6 +32,8 @@ export type SafeFetchOptions = {
   method?: "GET" | "POST";
   headers?: Record<string, string>;
   body?: string;
+  /** Skips the public-address check. Only the dev-only webhook escape hatch may set this. */
+  allowPrivateNetwork?: boolean;
 };
 
 export type SafeFetchResult = { ok: true; response: Response; finalUrl: URL } | FetchFailure;
@@ -126,7 +128,7 @@ export async function safeFetch(rawUrl: string | URL, options: SafeFetchOptions)
   const hops = options.followRedirects === false ? 0 : MAX_REDIRECTS;
   try {
     for (let hop = 0; hop <= hops; hop++) {
-      if (!(await isPublicUrl(current))) {
+      if (!options.allowPrivateNetwork && !(await isPublicUrl(current))) {
         return { ok: false, code: "unsafe_url", error: "That link points to a private or unsupported address." };
       }
       const response = await fetch(current, {

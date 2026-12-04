@@ -35,7 +35,17 @@ const schema = z.object({
     .default("")
     .transform((v) => v.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean)),
   CRON_SECRET: optional,
-  WEBHOOK_ENCRYPTION_KEY: optional,
+  WEBHOOK_ENCRYPTION_KEY: z
+    .string()
+    .trim()
+    .regex(/^([0-9a-f]{64})?$/i, "WEBHOOK_ENCRYPTION_KEY must be 64 hex characters (openssl rand -hex 32)")
+    .transform((v) => (v === "" ? undefined : v))
+    .optional(),
+  WEBHOOK_ALLOW_PRIVATE_URLS: z
+    .enum(["true", "false", ""])
+    .default("false")
+    .transform((v) => v === "true"),
+  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
 });
 
 export const serverEnv = schema.parse(process.env);
@@ -46,4 +56,6 @@ export const integrations = {
   summarizer: Boolean(serverEnv.OPENAI_API_KEY),
   jobs: Boolean(serverEnv.CRON_SECRET),
   webhooks: Boolean(serverEnv.WEBHOOK_ENCRYPTION_KEY),
+  // Dev-only escape hatch so webhooks can reach a local receiver; never honoured in production.
+  privateWebhookUrls: serverEnv.WEBHOOK_ALLOW_PRIVATE_URLS && serverEnv.NODE_ENV !== "production",
 } as const;

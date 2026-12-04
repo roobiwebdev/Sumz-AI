@@ -36,6 +36,13 @@
       "when": 1796364316094,
       "tag": "0004_library_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796364642931,
+      "tag": "0005_public_api_webhooks",
+      "breakpoints": true
     }
   ]
 }
