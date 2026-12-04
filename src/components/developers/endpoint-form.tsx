@@ -13,7 +13,7 @@ export type EndpointDraft = { url: string; description: string; events: WebhookE
  * SOURCE OF TRUTH KEYWORDS: EndpointForm, webhook endpoint form, event checkboxes, add endpoint, edit endpoint
  * WHAT:  URL, description and subscribed-events fields for creating or editing a webhook endpoint.
  * WHY:   Add and edit share one form so validation and event descriptions stay identical.
- * WHERE: WebhooksPanel (add) and EndpointCard (edit).
+ * WHERE: WebhooksPanel (add dialog) and EndpointRow (edit dialog).
  */
 export function EndpointForm({
   idPrefix,
@@ -72,7 +72,7 @@ export function EndpointForm({
                 key={type}
                 className={cn(
                   "flex min-w-0 cursor-pointer gap-3 rounded-xl border px-3 py-2.5 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand",
-                  checked ? "border-brand/50 bg-brand/[0.06]" : "border-border hover:border-border-strong",
+                  checked ? "border-brand/50 bg-brand/[0.07]" : "border-border bg-surface hover:border-border-strong",
                 )}
               >
                 <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-[var(--color-brand)]" checked={checked} onChange={() => toggle(type)} />
@@ -85,13 +85,13 @@ export function EndpointForm({
           })}
         </div>
       </fieldset>
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="sm" disabled={pending || draft.events.length === 0 || !draft.url.trim()}>
-          {pending ? <Spinner className="size-4 border-background border-r-transparent" /> : null}
-          {submitLabel}
-        </Button>
+      <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
         <Button variant="ghost" size="sm" onClick={onCancel}>
           Cancel
+        </Button>
+        <Button type="submit" size="sm" disabled={pending || draft.events.length === 0 || !draft.url.trim()}>
+          {pending ? <Spinner className="size-4 border-on-brand border-r-transparent" /> : null}
+          {submitLabel}
         </Button>
       </div>
     </form>

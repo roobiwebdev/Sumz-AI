@@ -14,7 +14,7 @@ const TOKEN = new RegExp(
 );
 
 const TOKEN_CLASS: Record<string, string> = {
-  comment: "text-subtle italic",
+  comment: "italic text-[color-mix(in_oklab,var(--code-fg)_58%,transparent)]",
   string: "text-brand-soft",
   keyword: "text-accent-soft",
   number: "text-brand",
@@ -23,7 +23,7 @@ const TOKEN_CLASS: Record<string, string> = {
 
 function appliesTo(kind: string, text: string, language: CodeLanguage): boolean {
   if (kind === "flag") return language === "bash";
-  if (kind === "comment") return text.startsWith("#") ? language === "bash" : language === "js";
+  if (kind === "comment") return text.startsWith("#") ? language === "bash" || language === "http" : language === "js";
   return true;
 }
 
