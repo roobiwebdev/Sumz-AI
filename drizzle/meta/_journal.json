@@ -15,6 +15,13 @@
       "when": 1796361910804,
       "tag": "0001_platform_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796363537982,
+      "tag": "0002_bulk_import",
+      "breakpoints": true
     }
   ]
 }
