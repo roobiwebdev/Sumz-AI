@@ -115,6 +115,8 @@ export const auth = betterAuth({
       enableMetadata: true,
       enableSessionForAPIKeys: false,
       rateLimit: { enabled: false },
+      // Prefix plus four characters, so the settings page can tell keys apart (`sumz_live_ab12…`).
+      startingCharactersConfig: { charactersLength: API_KEY_PREFIX.length + 4 },
     }),
     nextCookies(),
   ],

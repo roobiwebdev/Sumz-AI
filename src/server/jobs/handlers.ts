@@ -1,4 +1,5 @@
 import "server-only";
+import "../webhooks/dispatch";
 
 /*
  * SOURCE OF TRUTH KEYWORDS: job handlers index, handler registration, job kinds list
