@@ -1,6 +1,6 @@
 import { CircleAlert, Gauge } from "lucide-react";
 import type { ExtensionUsage } from "../lib/contract";
-import { Button, Card } from "./ui";
+import { Badge, Button, Card, IconChip } from "./ui";
 
 /**
  * SOURCE OF TRUTH KEYWORDS: ErrorCard, QuotaCard, error state, quota reached, daily limit, retry
@@ -9,14 +9,14 @@ import { Button, Card } from "./ui";
  */
 export function ErrorCard({ title, message, onRetry, onBack }: { title: string; message: string; onRetry: () => void; onBack: () => void }) {
   return (
-    <Card role="alert" className="border-danger/30">
+    <Card role="alert" className="border-danger/35">
       <div className="flex items-start gap-3">
-        <span className="rounded-xl bg-danger/10 p-2 text-danger">
+        <IconChip className="bg-danger/12 text-danger">
           <CircleAlert className="size-4" aria-hidden />
-        </span>
-        <div>
-          <h2 className="text-sm font-semibold">{title}</h2>
-          <p className="mt-1 text-sm text-muted">{message}</p>
+        </IconChip>
+        <div className="min-w-0 pt-0.5">
+          <h2 className="font-display text-base leading-snug font-bold tracking-tight">{title}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">{message}</p>
         </div>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2">
@@ -31,14 +31,15 @@ export function ErrorCard({ title, message, onRetry, onBack }: { title: string; 
 
 export function QuotaCard({ message, usage, onBack }: { message: string; usage: ExtensionUsage | null; onBack: () => void }) {
   return (
-    <Card className="border-brand/30 bg-brand/5">
+    <Card tone="glow" role="status">
       <div className="flex items-start gap-3">
-        <span className="rounded-xl bg-brand/15 p-2 text-brand">
+        <IconChip className="bg-brand/12 text-brand">
           <Gauge className="size-4" aria-hidden />
-        </span>
-        <div>
-          <h2 className="text-sm font-semibold">{usage ? `All ${usage.limit} summaries used today` : "Daily limit reached"}</h2>
-          <p className="mt-1 text-sm text-muted">{message}</p>
+        </IconChip>
+        <div className="min-w-0 pt-0.5">
+          <Badge tone="brand">Daily limit</Badge>
+          <h2 className="mt-1.5 font-display text-base leading-snug font-bold tracking-tight">{usage ? `All ${usage.limit} summaries used today` : "Daily limit reached"}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">{message}</p>
         </div>
       </div>
       <Button variant="outline" className="mt-4 w-full" onClick={onBack}>

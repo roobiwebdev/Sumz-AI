@@ -1,6 +1,6 @@
 import { Globe, Sparkles } from "lucide-react";
 import type { TabInfo } from "../lib/tab";
-import { Button, Card, hostOf } from "./ui";
+import { Badge, Button, Card, IconChip, Kbd, MonoLabel, hostOf } from "./ui";
 
 /**
  * SOURCE OF TRUTH KEYWORDS: TabCard, idle state, current page, Summarize this page
@@ -10,26 +10,28 @@ import { Button, Card, hostOf } from "./ui";
  * WHERE: extension/components/panel.tsx.
  */
 export function TabCard({ tab, onSummarize }: { tab: TabInfo | null; onSummarize: () => void }) {
-  const known = Boolean(tab?.url);
+  const host = tab?.url ? hostOf(tab.url) : null;
   return (
-    <Card className="relative overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-brand/15 blur-3xl" />
-      <p className="text-[11px] font-semibold tracking-[0.16em] text-subtle uppercase">This page</p>
+    <Card tone="glow">
+      <div className="flex items-center justify-between gap-2">
+        <MonoLabel>This page</MonoLabel>
+        {host ? <Badge tone="success">Ready</Badge> : <Badge>Needs access</Badge>}
+      </div>
       <div className="mt-3 flex items-start gap-3">
-        <span className="rounded-xl border border-border bg-surface-raised p-2 text-muted">
+        <IconChip className="border border-border bg-surface-raised text-muted">
           <Globe className="size-4" aria-hidden />
-        </span>
-        <div className="min-w-0">
-          <p className="line-clamp-2 text-sm font-semibold">{tab?.title || "Current tab"}</p>
-          <p className="mt-0.5 truncate text-xs text-subtle">{known && tab?.url ? hostOf(tab.url) : "Click the Sumz icon on this page to let Sumz read it"}</p>
+        </IconChip>
+        <div className="min-w-0 pt-0.5">
+          <p className="line-clamp-2 text-sm leading-snug font-semibold">{tab?.title || "Current tab"}</p>
+          <p className="mt-0.5 truncate text-xs text-muted">{host ?? "Click the Sumz icon on this page to let Sumz read it"}</p>
         </div>
       </div>
       <Button className="mt-4 h-11 w-full" onClick={onSummarize} disabled={!tab}>
         <Sparkles className="size-4" aria-hidden />
         Summarize this page
       </Button>
-      <p className="mt-2.5 text-center text-[11px] text-subtle">
-        or press <kbd className="rounded border border-border bg-surface-raised px-1 py-0.5 font-sans">Alt+Shift+S</kbd>
+      <p className="mt-3 text-center text-xs text-muted">
+        or press <Kbd>Alt+Shift+S</Kbd>
       </p>
     </Card>
   );
