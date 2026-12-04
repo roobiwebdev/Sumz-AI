@@ -1,8 +1,10 @@
 "use client";
 
-import { ChevronRight, Link2, Rss } from "lucide-react";
+import { ChevronRight, Inbox, Link2, Rss } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
+import { CardHeader } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { importListView, isImportActive, type ImportJobView } from "@/lib/import-view";
 import { ImportProgressBar } from "./progress-bar";
 import { StatusChip } from "./status-chip";
@@ -24,22 +26,23 @@ function anyActive(data: { imports: ImportJobView[] }): boolean {
 export function ImportHistory({ initial }: { initial: ImportJobView[] }) {
   const [data] = usePolled({ url: "/api/imports", schema: importListView, initial: { imports: initial }, isActive: anyActive });
   return (
-    <section aria-labelledby="imports-heading">
-      <div className="flex items-center justify-between">
-        <h2 id="imports-heading" className="font-display text-lg font-bold">
-          Past imports
-        </h2>
-        <span className="text-xs text-subtle">{data.imports.length} shown</span>
-      </div>
+    <section aria-labelledby="imports-heading" className="space-y-4">
+      <CardHeader
+        title={<span id="imports-heading">Past imports</span>}
+        action={<span className="font-mono text-[11px] tracking-wider text-subtle uppercase">{data.imports.length} shown</span>}
+      />
       {data.imports.length === 0 ? (
-        <div className="mt-4 rounded-3xl border border-dashed border-border px-6 py-12 text-center">
-          <p className="font-medium">No imports yet</p>
-          <p className="mt-1 text-sm text-subtle">Paste a list of links or a feed above to summarize them in the background.</p>
-        </div>
+        <EmptyState icon={Inbox} title="No imports yet" description="Paste a list of links or a feed above to summarize them in the background." />
       ) : (
-        <ul className="mt-4 space-y-2">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {data.imports.map((job, index) => (
-            <motion.li key={job.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 8) * 0.03 }}>
+            <motion.li
+              key={job.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: Math.min(index, 8) * 0.03, duration: 0.25 }}
+              className="min-w-0"
+            >
               <ImportCard job={job} />
             </motion.li>
           ))}
@@ -55,28 +58,37 @@ function ImportCard({ job }: { job: ImportJobView }) {
   return (
     <Link
       href={`/app/import/${job.id}`}
-      className="group flex items-center gap-4 rounded-2xl border border-border bg-surface px-4 py-3.5 transition-colors hover:border-border-strong"
+      className="group flex h-full flex-col gap-4 rounded-2xl card-surface p-4 transition-colors hover:border-border-strong sm:p-5"
     >
-      <span className="hidden size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-raised sm:inline-flex">
-        <SourceIcon className="size-4 text-brand" aria-hidden />
+      <span className="flex min-w-0 items-start gap-3">
+        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-raised text-brand">
+          <SourceIcon className="size-4" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold">{job.sourceLabel}</span>
+          <span className="mt-0.5 block text-xs text-subtle">
+            {job.sourceKind === "feed" ? "RSS feed" : "Pasted links"} · {timeFormat.format(new Date(job.createdAt))}
+          </span>
+        </span>
+        <StatusChip status={job.status} scope="import" />
       </span>
-      <span className="min-w-0 flex-1 space-y-2">
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-sm font-medium">{job.sourceLabel}</span>
-          <StatusChip status={job.status} scope="import" />
+      <span className="space-y-2">
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs">
+          <span className="text-muted">
+            <span className="font-semibold text-foreground tabular-nums">{done}</span>/{job.total} done
+          </span>
+          <span className="flex gap-3">
+            <span className="text-success">{job.succeeded} summarized</span>
+            {job.failed > 0 ? <span className="text-danger">{job.failed} failed</span> : null}
+            {job.skipped > 0 ? <span className="text-subtle">{job.skipped} skipped</span> : null}
+          </span>
         </span>
         <ImportProgressBar counts={job} active={isImportActive(job)} label={`${job.sourceLabel} progress`} />
-        <span className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-subtle">
-          <span>
-            {done}/{job.total} done
-          </span>
-          <span className="text-success">{job.succeeded} summarized</span>
-          {job.failed > 0 ? <span className="text-danger">{job.failed} failed</span> : null}
-          {job.skipped > 0 ? <span>{job.skipped} skipped</span> : null}
-          <span className="ml-auto">{timeFormat.format(new Date(job.createdAt))}</span>
-        </span>
       </span>
-      <ChevronRight className="size-4 shrink-0 text-subtle transition-transform group-hover:translate-x-0.5" aria-hidden />
+      <span className="mt-auto flex items-center gap-1 text-xs font-semibold text-muted transition-colors group-hover:text-foreground">
+        View details
+        <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+      </span>
     </Link>
   );
 }

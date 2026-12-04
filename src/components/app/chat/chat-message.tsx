@@ -5,7 +5,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { citedNumbers, messageCitations, messageText, type ChatUIMessage, type Citation } from "@/lib/chat";
 import { AnswerText } from "./answer-text";
-import { SourceCard, SourceList } from "./sources";
+import { SourceCard, SourceStrip } from "./sources";
+
+const ENTER = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] } } as const;
 
 /**
  * SOURCE OF TRUTH KEYWORDS: ChatMessage, user bubble, assistant answer, citations, source card, PendingAnswer
@@ -22,8 +24,8 @@ export function ChatMessage({ message, streaming }: { message: ChatUIMessage; st
 
 function UserMessage({ text }: { text: string }) {
   return (
-    <motion.li initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex justify-end">
-      <p className="max-w-[85%] rounded-2xl rounded-br-md bg-surface-raised px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap text-foreground ring-1 ring-border">
+    <motion.li {...ENTER} className="flex justify-end pl-10 sm:pl-24">
+      <p className="rounded-3xl rounded-br-lg border border-border bg-surface-raised px-4 py-2.5 text-[0.95rem] leading-relaxed whitespace-pre-wrap text-foreground">
         {text}
       </p>
     </motion.li>
@@ -40,16 +42,17 @@ function AssistantMessage({ message, streaming }: { message: ChatUIMessage; stre
   const toggle = (n: number) => setOpenSource((current) => (current === n ? null : n));
 
   return (
-    <motion.li initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3">
+    <motion.li {...ENTER} className="flex gap-3 sm:gap-4">
       <AssistantAvatar />
-      <div className="min-w-0 flex-1 space-y-3">
+      <div className="min-w-0 flex-1 space-y-4">
+        <AssistantLabel />
         {text ? (
           <AnswerText text={text} citations={citations} openSource={openSource} onCite={toggle} streaming={streaming} />
         ) : (
           <SearchingNote citations={citations} />
         )}
         <AnimatePresence initial={false}>{open ? <SourceCard key={open.n} citation={open} onClose={() => setOpenSource(null)} /> : null}</AnimatePresence>
-        {!streaming && usedSources.length > 0 ? <SourceList sources={usedSources} openSource={openSource} onToggle={toggle} /> : null}
+        {!streaming && usedSources.length > 0 ? <SourceStrip sources={usedSources} openSource={openSource} onToggle={toggle} /> : null}
       </div>
     </motion.li>
   );
@@ -57,31 +60,48 @@ function AssistantMessage({ message, streaming }: { message: ChatUIMessage; stre
 
 function AssistantAvatar() {
   return (
-    <span aria-hidden className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-background shadow-lg shadow-brand-strong/20">
+    <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-on-brand shadow-ember">
       <Sparkles className="size-4" />
     </span>
   );
 }
 
+function AssistantLabel() {
+  return <p className="pt-1.5 font-mono text-[11px] leading-5 tracking-wider text-subtle uppercase">Sumz · from your library</p>;
+}
+
 function SearchingNote({ citations }: { citations: Citation[] }) {
   const articles = new Set(citations.map((citation) => citation.summaryId)).size;
   return (
-    <p className="flex items-center gap-2 pt-1.5 text-sm text-muted">
-      <TypingDots />
+    <TypingLine>
       {citations.length > 0 ? `Found ${citations.length} passages in ${articles} ${articles === 1 ? "article" : "articles"}. Writing…` : "Thinking…"}
-    </p>
+    </TypingLine>
   );
 }
 
+/**
+ * SOURCE OF TRUTH KEYWORDS: PendingAnswer, typing indicator, searching library, waiting for answer
+ * WHAT:  The assistant row shown between sending a question and the first streamed part.
+ * WHERE: src/components/app/chat/chat-view.tsx.
+ */
 export function PendingAnswer() {
   return (
-    <motion.li initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3">
+    <motion.li {...ENTER} className="flex gap-3 sm:gap-4">
       <AssistantAvatar />
-      <p className="flex items-center gap-2 pt-1.5 text-sm text-muted">
-        <TypingDots />
-        Searching your library…
-      </p>
+      <div className="min-w-0 flex-1 space-y-4">
+        <AssistantLabel />
+        <TypingLine>Searching your library…</TypingLine>
+      </div>
     </motion.li>
+  );
+}
+
+function TypingLine({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="inline-flex items-center gap-2.5 rounded-full border border-border bg-surface-raised/60 px-3.5 py-1.5 text-sm text-muted">
+      <TypingDots />
+      {children}
+    </p>
   );
 }
 
@@ -92,7 +112,7 @@ function TypingDots() {
         <motion.span
           key={dot}
           className="size-1.5 rounded-full bg-brand"
-          animate={{ opacity: [0.25, 1, 0.25] }}
+          animate={{ opacity: [0.25, 1, 0.25], y: [0, -2, 0] }}
           transition={{ duration: 1.1, repeat: Infinity, delay: dot * 0.18 }}
         />
       ))}

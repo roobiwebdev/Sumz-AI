@@ -1,12 +1,16 @@
 "use client";
 
-import { ArrowLeft, Ban, ExternalLink, Link2, RotateCcw, Rss } from "lucide-react";
+import { ArrowLeft, Ban, CheckCircle2, ExternalLink, Link2, ListChecks, RotateCcw, Rss, SkipForward, XCircle } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useTransition } from "react";
 import { cancelImportAction, retryFailedAction } from "@/app/app/import/actions";
 import { Button } from "@/components/ui/button";
+import { Card, CardHeader } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
 import { Spinner } from "@/components/ui/spinner";
+import { StatCard } from "@/components/ui/stat-card";
+import { displayHost } from "@/lib/url";
 import { importDetailView, isImportActive, type ImportDetail, type ImportJobView } from "@/lib/import-view";
 import { ImportItemRow } from "./import-item-row";
 import { ImportProgressBar } from "./progress-bar";
@@ -21,8 +25,8 @@ function detailActive(detail: ImportDetail): boolean {
 
 /**
  * SOURCE OF TRUTH KEYWORDS: ImportDetailView, import detail page, import stats, cancel import, retry failed, item list
- * WHAT:  One import: header with source and status, stat tiles, an animated progress bar, cancel / retry
- *        buttons and every item with its status chip, error and summary. Polls every 2 s until finished.
+ * WHAT:  One import: page header with source, status and cancel / retry buttons, stat cards, an animated
+ *        progress bar and every item with its status badge, error and summary. Polls every 2 s until finished.
  * WHY:   Imports run in the background; this page is where users watch them and act on failures.
  * WHERE: src/app/app/import/[id]/page.tsx.
  */
@@ -48,51 +52,43 @@ export function ImportDetailView({ initial }: { initial: ImportDetail }) {
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <Link href="/app/import" className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-foreground">
+    <div className="space-y-6 lg:space-y-8">
+      <div className="space-y-4">
+        <Link href="/app/import" className="inline-flex items-center gap-1.5 rounded-lg text-sm text-muted transition-colors hover:text-foreground">
           <ArrowLeft className="size-4" aria-hidden />
           All imports
         </Link>
-        <Header job={job} />
+        <PageHeader
+          title={<span className="break-words">{job.sourceLabel}</span>}
+          description={<HeaderMeta job={job} />}
+          actions={<ImportActions job={job} active={active} pending={pending} onRetry={() => run(retryFailedAction)} onCancel={() => run(cancelImportAction)} />}
+        />
       </div>
 
-      <section aria-label="Progress" className="rounded-3xl border border-border bg-surface/90 p-5 shadow-2xl shadow-black/40 backdrop-blur sm:p-7">
-        <StatTiles job={job} />
-        <div className="mt-6 space-y-2">
-          <div className="flex items-baseline justify-between text-sm">
-            <span className="font-medium">
-              {done} of {job.total} done
-            </span>
-            <span className="font-display text-lg font-bold text-gradient-brand">{job.total > 0 ? Math.round((done / job.total) * 100) : 0}%</span>
-          </div>
-          <ImportProgressBar counts={job} active={active} size="lg" label="Import progress" />
-          <p className="sr-only" aria-live="polite">
-            {done} of {job.total} links done, {job.succeeded} summarized, {job.failed} failed.
-          </p>
-        </div>
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          {pending ? <Spinner className="size-5 self-center" /> : null}
-          {job.failed > 0 ? (
-            <Button variant="outline" size="sm" disabled={pending} onClick={() => run(retryFailedAction)}>
-              <RotateCcw className="size-4" aria-hidden />
-              Retry {job.failed} failed
-            </Button>
-          ) : null}
-          {active ? (
-            <Button variant="ghost" size="sm" disabled={pending} onClick={() => run(cancelImportAction)} className="hover:text-danger">
-              <Ban className="size-4" aria-hidden />
-              Cancel import
-            </Button>
-          ) : null}
-        </div>
-      </section>
+      <StatTiles job={job} />
 
-      <section aria-labelledby="items-heading">
-        <h2 id="items-heading" className="font-display text-lg font-bold">
-          Links
-        </h2>
-        <ol className="mt-4 space-y-2">
+      <Card role="region" aria-label="Progress" className="p-5 sm:p-7">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="font-mono text-[11px] tracking-wider text-subtle uppercase">Progress</p>
+            <p className="mt-1 text-sm text-muted">
+              <span className="font-semibold text-foreground tabular-nums">{done}</span> of {job.total} links done
+            </p>
+          </div>
+          <span className="font-display text-4xl font-bold tracking-tight text-gradient-brand tabular-nums">{job.total > 0 ? Math.round((done / job.total) * 100) : 0}%</span>
+        </div>
+        <div className="mt-4">
+          <ImportProgressBar counts={job} active={active} size="lg" label="Import progress" />
+        </div>
+        <ProgressLegend />
+        <p className="sr-only" aria-live="polite">
+          {done} of {job.total} links done, {job.succeeded} summarized, {job.failed} failed.
+        </p>
+      </Card>
+
+      <section aria-labelledby="items-heading" className="space-y-4">
+        <CardHeader title={<span id="items-heading">Links</span>} action={<span className="font-mono text-[11px] tracking-wider text-subtle uppercase">{items.length} items</span>} />
+        <ol className="space-y-2">
           <AnimatePresence initial={false}>
             {items.map((item) => (
               <motion.li key={item.id} layout="position" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
@@ -106,54 +102,75 @@ export function ImportDetailView({ initial }: { initial: ImportDetail }) {
   );
 }
 
-function Header({ job }: { job: ImportJobView }) {
+type ImportActionsProps = { job: ImportJobView; active: boolean; pending: boolean; onRetry: () => void; onCancel: () => void };
+
+function ImportActions({ job, active, pending, onRetry, onCancel }: ImportActionsProps) {
+  return (
+    <>
+      {pending ? <Spinner className="size-5" /> : null}
+      <StatusChip status={job.status} scope="import" className="h-9 px-3 text-xs" />
+      {job.failed > 0 ? (
+        <Button variant="outline" size="sm" disabled={pending} onClick={onRetry}>
+          <RotateCcw className="size-4" aria-hidden />
+          Retry {job.failed} failed
+        </Button>
+      ) : null}
+      {active ? (
+        <Button variant="danger" size="sm" disabled={pending} onClick={onCancel}>
+          <Ban className="size-4" aria-hidden />
+          Cancel import
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
+function HeaderMeta({ job }: { job: ImportJobView }) {
   const SourceIcon = job.sourceKind === "feed" ? Rss : Link2;
   return (
-    <div className="mt-4 flex items-start gap-4">
-      <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl border border-border bg-surface-raised">
-        <SourceIcon className="size-5 text-brand" aria-hidden />
+    <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+      <span className="inline-flex items-center gap-1.5">
+        <SourceIcon className="size-4 text-brand" aria-hidden />
+        {job.sourceKind === "feed" ? "RSS feed" : "Pasted links"}
       </span>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="min-w-0 font-display text-2xl font-bold tracking-tight break-words sm:text-3xl">{job.sourceLabel}</h1>
-          <StatusChip status={job.status} scope="import" />
-        </div>
-        <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 text-sm text-subtle">
-          <span>{job.sourceKind === "feed" ? "RSS feed" : "Pasted links"}</span>
-          <span aria-hidden>·</span>
-          <span>Started {timeFormat.format(new Date(job.createdAt))}</span>
-          {job.feedUrl ? (
-            <a href={job.feedUrl} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1 text-accent-soft hover:underline">
-              <span className="truncate">{new URL(job.feedUrl).hostname}</span>
-              <ExternalLink className="size-3 shrink-0" aria-hidden />
-            </a>
-          ) : null}
-        </p>
-      </div>
-    </div>
+      <span aria-hidden>·</span>
+      <span>Started {timeFormat.format(new Date(job.createdAt))}</span>
+      {job.feedUrl ? (
+        <a href={job.feedUrl} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1 text-foreground underline decoration-brand/50 underline-offset-4 hover:decoration-brand">
+          <span className="truncate">{displayHost(job.feedUrl)}</span>
+          <ExternalLink className="size-3 shrink-0" aria-hidden />
+        </a>
+      ) : null}
+    </span>
   );
 }
 
 function StatTiles({ job }: { job: ImportJobView }) {
-  const remaining = job.total - job.succeeded - job.failed - job.skipped;
-  const tiles = [
-    { label: "Summarized", value: job.succeeded, tone: "text-success" },
-    { label: "Failed", value: job.failed, tone: "text-danger" },
-    { label: "Skipped", value: job.skipped, tone: "text-muted" },
-    { label: "Remaining", value: remaining, tone: "text-brand" },
-  ];
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {tiles.map((tile) => (
-        <div key={tile.label} className="rounded-2xl border border-border bg-background/50 px-4 py-3">
-          <dt className="text-xs text-subtle">{tile.label}</dt>
-          <dd className={`mt-0.5 font-display text-2xl font-bold tabular-nums ${tile.tone}`}>
-            <motion.span key={tile.value} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="inline-block">
-              {tile.value}
-            </motion.span>
-          </dd>
-        </div>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <StatCard tone="glow" icon={CheckCircle2} label="Summarized" value={String(job.succeeded)} caption="Saved to your library" />
+      <StatCard icon={XCircle} label="Failed" value={String(job.failed)} caption={job.failed > 0 ? "Retry them above" : "Nothing failed"} />
+      <StatCard icon={SkipForward} label="Skipped" value={String(job.skipped)} caption="Duplicates, limit, canceled" />
+      <StatCard icon={ListChecks} label="Total" value={String(job.total)} caption={`${job.total - job.succeeded - job.failed - job.skipped} still to go`} />
+    </div>
+  );
+}
+
+const LEGEND = [
+  { label: "Summarized", className: "bg-brand-gradient" },
+  { label: "Failed", className: "bg-danger" },
+  { label: "Skipped", className: "bg-subtle/60" },
+];
+
+function ProgressLegend() {
+  return (
+    <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-hidden>
+      {LEGEND.map((entry) => (
+        <li key={entry.label} className="inline-flex items-center gap-1.5">
+          <span className={`size-2 rounded-full ${entry.className}`} />
+          {entry.label}
+        </li>
       ))}
-    </dl>
+    </ul>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import { Fragment } from "react";
-import { cn } from "@/lib/cn";
 import { splitCitations, type Citation } from "@/lib/chat";
+import { SourceNumber } from "./sources";
 
 type AnswerTextProps = {
   text: string;
@@ -22,13 +22,13 @@ type AnswerTextProps = {
 export function AnswerText({ text, citations, openSource, onCite, streaming }: AnswerTextProps) {
   const byNumber = new Map(citations.map((citation) => [citation.n, citation]));
   return (
-    <p className="text-[0.95rem] leading-7 whitespace-pre-wrap text-foreground/90">
+    <p className="text-[0.95rem] leading-7 whitespace-pre-wrap text-foreground">
       {splitCitations(text).map((segment, index) => {
         if (segment.type === "text") return <Fragment key={index}>{segment.text}</Fragment>;
         const citation = byNumber.get(segment.n);
         return citation ? <CitationChip key={index} citation={citation} open={openSource === citation.n} onClick={() => onCite(citation.n)} /> : null;
       })}
-      {streaming ? <span aria-hidden className="ml-0.5 inline-block h-4 w-1.5 translate-y-0.5 animate-pulse rounded-sm bg-brand" /> : null}
+      {streaming ? <span aria-hidden className="ml-1 inline-block h-[1.1em] w-[3px] translate-y-[3px] animate-pulse rounded-full bg-brand shadow-ember" /> : null}
     </p>
   );
 }
@@ -41,12 +41,9 @@ function CitationChip({ citation, open, onClick }: { citation: Citation; open: b
       aria-expanded={open}
       aria-label={`Source ${citation.n}: ${citation.title}`}
       title={citation.title}
-      className={cn(
-        "mx-0.5 inline-flex h-5 min-w-5 -translate-y-0.5 items-center justify-center rounded-md px-1 align-middle text-[0.7rem] font-semibold tabular-nums transition-colors",
-        open ? "bg-brand-gradient text-background" : "bg-brand/15 text-brand ring-1 ring-brand/30 hover:bg-brand/25",
-      )}
+      className="mx-0.5 inline-flex -translate-y-px align-middle transition-transform hover:-translate-y-0.5"
     >
-      {citation.n}
+      <SourceNumber n={citation.n} active={open} />
     </button>
   );
 }
