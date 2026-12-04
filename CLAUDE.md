@@ -62,6 +62,7 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 - **Auth plugins:** API keys (`@better-auth/api-key`, prefix `sumz_live_`) resolved by `requireApiUser(request)` in `src/server/api-auth.ts`; admin plugin (role, ban). Emails in `ADMIN_EMAILS` get the admin role on sign-up and sign-in. The Better Auth CLI is deprecated: keep `src/db/schema/auth.ts` in step with plugins by hand.
 - **Rate limits:** `hitRateLimit(key, limit, windowSeconds)` in `src/server/rate-limit.ts` (Postgres fixed window).
 - **Share pages (`/s/[slug]`):** `src/server/sharing.ts`. A share is a 12-byte base64url `summary.share_slug`; unsharing nulls it, resharing mints a new one. The page is ISR (`revalidate = 3600`, empty `generateStaticParams`, `noindex`) and reads through `getSharedSummary()` (`unstable_cache`, tag `share:<slug>`). `invalidateSharedSummary()` (`revalidateTag(tag, { expire: 0 })` + `revalidatePath`) runs on unshare and inside `deleteSummary()`, so every delete path kills the page at once. The public shape never includes the owner or article text. Views are counted by the `ViewBeacon` client POST to `/api/share/[slug]/view` (once per tab via sessionStorage, 5 per IP+slug per hour, bots ignored, always 204). Social cards come from `renderOgCard()` in `src/server/og-image.tsx` with bundled Inter TTFs in `src/assets/fonts` (OFL); Satori can't read variable or woff2 fonts.
+- **Bulk import (`/app/import`):** `import_job` + `import_item` tables (`src/db/schema/import.ts`), service in `src/server/imports/`. Pasted links or an RSS/Atom feed (`fetchFeed`, fast-xml-parser over `safeFetch`, follows a blog page's `<link rel="alternate">`) become items; `previewLinkList` (`src/lib/import-input.ts`) runs in the browser for the live preview and again on the server. Duplicates use `normalizeUrl` (`src/lib/url-normalize.ts`) against the batch, the user's summaries and links already importing. Items don't all go to the job queue at once: `dispatchImportItems()` hands out slots (3 running per user, 8 globally, round-robin) by marking items `running` and enqueueing one `import.item` job each; every item transition takes `lockImportScheduling()` first and refills slots in the same transaction. Counters and the `import.completed` event commit with the item's final status (`finishImportItem`). `quota_exceeded` marks the rest of that import `over_quota`; `ai_busy`/`ai_unavailable`/`fetch_failed` retry via job backoff (max 3 attempts, slot kept); other failures are final. Pages poll `GET /api/imports` and `/api/imports/[id]` every 2 s (`usePolled`, paused while the tab is hidden).
 
 ### Single sources of truth (grep these first)
 
@@ -96,6 +97,11 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 | Link host for display            | `src/lib/url.ts` (`hostnameOf`, `displayHost`)              |
 | Copy to clipboard, icon buttons  | `src/components/ui/copy-button.tsx` (`useCopy`, `CopyButton`), `src/components/ui/icon-button.tsx` |
 | Bot user-agent check             | `src/lib/bots.ts` (`isBot`)                                 |
+| URL dedupe key                   | `src/lib/url-normalize.ts` (`normalizeUrl`)                 |
+| Pasted-link parsing + preview    | `src/lib/import-input.ts` (`previewLinkList`, `isImportable`) |
+| Import JSON shapes (pages + polling) | `src/lib/import-view.ts` (`importDetailView`, `isImportActive`) |
+| Bulk import service              | `src/server/imports/*` (`createLinkImport`, `fetchFeed`, `dispatchImportItems`, `finishImportItem`, `cancelImport`) |
+| Polling hook                     | `src/components/app/import/use-polled.ts` (`usePolled`)     |
 
 ## 3. TypeScript
 
