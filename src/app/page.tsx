@@ -33,7 +33,7 @@ export default async function HomePage() {
         <FeatureBento importMaxItems={limits.importMaxItems} />
         <HowItWorks />
         <Developers baseUrl={serverEnv.BETTER_AUTH_URL} requestsPerMinute={limits.apiRequestsPerMinute} signedIn={signedIn} />
-        <Pricing limits={limits} signedIn={signedIn} />
+        <Pricing limits={limits} signedIn={signedIn} salesEmail={serverEnv.SALES_EMAIL ?? null} />
         <Faq limits={limits} />
         <GlowCta
           title={

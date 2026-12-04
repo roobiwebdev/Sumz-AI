@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import { CodeTabs } from "@/components/docs/code";
 import { apiExamples } from "@/components/docs/examples";
 import { ButtonLink } from "@/components/ui/button";
+import { CopyPromptButton } from "@/components/ui/copy-prompt-button";
 import { Reveal } from "../reveal";
 
 /**
@@ -26,7 +27,7 @@ export function Developers({ baseUrl, requestsPerMinute, signedIn }: { baseUrl: 
             Summaries as <span className="text-gradient-brand">an API</span>
           </h2>
           <p className="mt-4 text-muted">
-            The same summarizer behind the app, over REST. Send a link, get labelled sentences back as JSON.
+            The same summarizer behind the app, over REST. Send a link, get labelled sentences back as JSON — or copy one prompt and let your AI agent wire it up.
           </p>
           <ul className="mt-6 space-y-2.5 text-sm">
             {points.map((point) => (
@@ -36,7 +37,8 @@ export function Developers({ baseUrl, requestsPerMinute, signedIn }: { baseUrl: 
               </li>
             ))}
           </ul>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <CopyPromptButton baseUrl={baseUrl} />
             <ButtonLink href="/docs/api" variant="outline">
               Read the API docs
             </ButtonLink>
