@@ -1,14 +1,17 @@
 "use client";
 
-import { ExternalLink, X } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/cn";
 import { hostnameOf, type Citation } from "@/lib/chat";
+import { SourceFavicon } from "./source-favicon";
 
 /**
- * SOURCE OF TRUTH KEYWORDS: SourceCard, citation detail, source snippet, open original article
- * WHAT:  The card a citation chip opens: source number, title, site, the quoted passage and a link out.
- * WHY:   Lets the reader check a claim against the passage it came from without leaving the chat.
+ * SOURCE OF TRUTH KEYWORDS: SourceCard, citation detail, source snippet, open original article, source popover
+ * WHAT:  The card a citation chip opens: source number, site icon and host, title, the quoted passage and a
+ *        link to the original article.
+ * WHY:   Lets the reader check a claim against the passage it came from without leaving the chat. It opens
+ *        in place under the answer, which works the same with a mouse, a keyboard and a thumb.
  * WHERE: src/components/app/chat/chat-message.tsx.
  */
 export function SourceCard({ citation, onClose }: { citation: Citation; onClose: () => void }) {
@@ -21,29 +24,30 @@ export function SourceCard({ citation, onClose }: { citation: Citation; onClose:
       aria-label={`Source ${citation.n}`}
       className="overflow-hidden"
     >
-      <div className="relative rounded-2xl border border-brand/30 bg-background/60 p-4 pr-12 shadow-xl shadow-black/30">
+      <div className="relative rounded-2xl glow-card p-4 pr-12 sm:p-5 sm:pr-14">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close source"
-          className="absolute top-3 right-3 inline-flex size-7 items-center justify-center rounded-lg text-subtle transition-colors hover:bg-surface-raised hover:text-foreground"
+          className="absolute top-3 right-3 inline-flex size-8 items-center justify-center rounded-xl text-subtle transition-colors hover:bg-foreground/5 hover:text-foreground"
         >
-          <X className="size-4" />
+          <X className="size-4" aria-hidden />
         </button>
-        <p className="flex items-center gap-2 text-xs text-subtle">
+        <p className="flex min-w-0 items-center gap-2 text-xs text-muted">
           <SourceNumber n={citation.n} active />
+          <SourceFavicon url={citation.url} />
           <span className="truncate">{hostnameOf(citation.url)}</span>
         </p>
-        <h3 className="mt-2 font-display text-sm leading-snug font-bold text-balance">{citation.title}</h3>
-        <blockquote className="mt-2 border-l-2 border-brand/50 pl-3 text-sm leading-relaxed text-muted">{citation.snippet}</blockquote>
+        <h3 className="mt-3 font-display text-base leading-snug font-bold tracking-tight text-balance">{citation.title}</h3>
+        <blockquote className="mt-2.5 border-l-2 border-brand/60 pl-3 text-sm leading-relaxed text-muted">{citation.snippet}</blockquote>
         <a
           href={citation.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-accent-soft hover:underline"
+          className="mt-4 inline-flex items-center gap-1 rounded-lg text-sm font-semibold text-foreground underline decoration-brand/50 underline-offset-4 transition-colors hover:decoration-brand"
         >
           Open original article
-          <ExternalLink className="size-3.5" aria-hidden />
+          <ArrowUpRight className="size-4 text-brand" aria-hidden />
         </a>
       </div>
     </motion.aside>
@@ -51,33 +55,22 @@ export function SourceCard({ citation, onClose }: { citation: Citation; onClose:
 }
 
 /**
- * SOURCE OF TRUTH KEYWORDS: SourceList, cited sources, sources row, citation list
- * WHAT:  The compact list of sources an answer actually cited, each toggling its SourceCard.
+ * SOURCE OF TRUTH KEYWORDS: SourceStrip, cited sources, sources row, citation list, source chips, favicons
+ * WHAT:  The row of sources an answer actually cited, each a chip with its number, site icon, title and host
+ *        that toggles its SourceCard.
  * WHY:   Gives every answer a visible bibliography, also reachable by keyboard without hunting for chips.
  * WHERE: src/components/app/chat/chat-message.tsx.
  */
-export function SourceList({ sources, openSource, onToggle }: { sources: Citation[]; openSource: number | null; onToggle: (n: number) => void }) {
+export function SourceStrip({ sources, openSource, onToggle }: { sources: Citation[]; openSource: number | null; onToggle: (n: number) => void }) {
   return (
     <div>
-      <p className="text-[0.7rem] font-semibold tracking-[0.16em] text-subtle uppercase">Sources</p>
-      <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <p className="font-mono text-[11px] tracking-wider text-subtle uppercase">
+        {sources.length} {sources.length === 1 ? "source" : "sources"}
+      </p>
+      <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {sources.map((source) => (
           <li key={source.n} className="min-w-0">
-            <button
-              type="button"
-              onClick={() => onToggle(source.n)}
-              aria-expanded={openSource === source.n}
-              className={cn(
-                "flex w-full min-w-0 items-center gap-2.5 rounded-xl border bg-surface px-3 py-2 text-left transition-colors",
-                openSource === source.n ? "border-brand/50" : "border-border hover:border-border-strong",
-              )}
-            >
-              <SourceNumber n={source.n} active={openSource === source.n} />
-              <span className="min-w-0">
-                <span className="block truncate text-xs font-medium text-foreground">{source.title}</span>
-                <span className="block truncate text-[0.7rem] text-subtle">{hostnameOf(source.url)}</span>
-              </span>
-            </button>
+            <SourceChip source={source} open={openSource === source.n} onClick={() => onToggle(source.n)} />
           </li>
         ))}
       </ul>
@@ -85,15 +78,42 @@ export function SourceList({ sources, openSource, onToggle }: { sources: Citatio
   );
 }
 
-function SourceNumber({ n, active }: { n: number; active: boolean }) {
+function SourceChip({ source, open, onClick }: { source: Citation; open: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={open}
+      className={cn(
+        "flex w-full min-w-0 items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-colors",
+        open ? "border-brand/50 bg-brand/8" : "border-border bg-surface-raised/60 hover:border-border-strong hover:bg-surface-raised",
+      )}
+    >
+      <SourceFavicon url={source.url} className="size-7 rounded-lg" />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-xs font-semibold text-foreground">{source.title}</span>
+        <span className="block truncate text-[11px] text-subtle">{hostnameOf(source.url)}</span>
+      </span>
+      <SourceNumber n={source.n} active={open} />
+    </button>
+  );
+}
+
+/**
+ * SOURCE OF TRUTH KEYWORDS: SourceNumber, citation number, S1 badge, citation chip look
+ * WHAT:  The small "S1" tag used on citation chips, source chips and the source card.
+ * WHY:   The same label everywhere tells the reader which chip belongs to which source.
+ * WHERE: answer-text.tsx, sources.tsx.
+ */
+export function SourceNumber({ n, active }: { n: number; active: boolean }) {
   return (
     <span
       className={cn(
-        "inline-flex size-5 shrink-0 items-center justify-center rounded-md text-[0.7rem] font-semibold tabular-nums",
-        active ? "bg-brand-gradient text-background" : "bg-brand/15 text-brand",
+        "inline-flex h-5 shrink-0 items-center justify-center rounded-md px-1.5 font-mono text-[10px] font-semibold tabular-nums",
+        active ? "bg-brand-gradient text-on-brand" : "bg-brand/12 text-brand ring-1 ring-brand/25",
       )}
     >
-      {n}
+      S{n}
     </span>
   );
 }

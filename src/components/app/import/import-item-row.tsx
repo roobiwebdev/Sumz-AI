@@ -1,16 +1,9 @@
 import { ChevronDown, ExternalLink } from "lucide-react";
 import type { ImportItemView } from "@/lib/import-view";
 import { splitSummary } from "@/lib/summary-sections";
+import { displayHost } from "@/lib/url";
 import { cn } from "@/lib/cn";
 import { StatusChip } from "./status-chip";
-
-function hostname(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
 
 /**
  * SOURCE OF TRUTH KEYWORDS: ImportItemRow, import item, item status, item error, read summary, retry attempt
@@ -25,28 +18,29 @@ export function ImportItemRow({ item }: { item: ImportItemView }) {
   return (
     <div
       className={cn(
-        "rounded-2xl border bg-surface px-4 py-3 transition-colors",
-        item.status === "running" ? "border-brand/40" : item.status === "failed" ? "border-danger/25" : "border-border",
+        "rounded-2xl card-surface px-4 py-3.5 transition-colors sm:px-5",
+        item.status === "running" && "border-brand/40",
+        item.status === "failed" && "border-danger/30",
       )}
     >
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 w-6 shrink-0 text-right font-mono text-xs text-subtle tabular-nums">{item.position + 1}</span>
+        <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-raised font-mono text-[11px] text-muted tabular-nums">{item.position + 1}</span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-            <p className="min-w-0 flex-1 truncate text-sm font-medium">{item.summaryTitle ?? hostname(item.url)}</p>
+            <p className="min-w-0 flex-1 truncate text-sm font-medium">{item.summaryTitle ?? displayHost(item.url)}</p>
             <StatusChip status={item.status} />
           </div>
           <a
             href={item.url}
             target="_blank"
             rel="noreferrer"
-            className="mt-0.5 flex max-w-full min-w-0 items-center gap-1 text-xs text-subtle hover:text-accent-soft"
+            className="mt-0.5 flex max-w-full min-w-0 items-center gap-1 text-xs text-subtle transition-colors hover:text-foreground"
           >
             <span className="truncate">{item.url}</span>
             <ExternalLink className="size-3 shrink-0" aria-hidden />
           </a>
           {showMessage ? (
-            <p className={cn("mt-1.5 text-xs", item.status === "failed" || retrying ? "text-danger/90" : "text-muted")}>
+            <p className={cn("mt-2 text-xs", item.status === "failed" || retrying ? "text-danger" : "text-muted")}>
               {retrying ? `Retrying (attempt ${item.attempts}): ` : null}
               {item.errorMessage}
             </p>
@@ -61,15 +55,15 @@ export function ImportItemRow({ item }: { item: ImportItemView }) {
 function SummaryDisclosure({ content }: { content: string }) {
   return (
     <details className="group mt-2">
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-xs font-semibold text-brand hover:brightness-110 [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-lg text-xs font-semibold text-foreground underline decoration-brand/50 underline-offset-4 hover:decoration-brand [&::-webkit-details-marker]:hidden">
         Read summary
         <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden />
       </summary>
-      <dl className="mt-2 space-y-2 rounded-xl border border-border bg-background/50 p-3">
+      <dl className="mt-3 space-y-2.5 rounded-2xl border border-border bg-surface-raised/60 p-4">
         {splitSummary(content).map((section, index) => (
           <div key={`${section.label}-${index}`}>
-            <dt className="text-[11px] font-semibold tracking-wider text-subtle uppercase">{section.label}</dt>
-            <dd className="mt-0.5 text-sm leading-relaxed text-foreground/90">{section.text}</dd>
+            <dt className="font-mono text-[11px] tracking-wider text-subtle uppercase">{section.label}</dt>
+            <dd className="mt-0.5 text-sm leading-relaxed text-foreground">{section.text}</dd>
           </div>
         ))}
       </dl>

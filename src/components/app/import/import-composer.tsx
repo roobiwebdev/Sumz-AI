@@ -1,9 +1,10 @@
 "use client";
 
-import { Link2, Rss, type LucideIcon } from "lucide-react";
+import { Gauge, Link2, Rss, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useId, useMemo, useState } from "react";
 import { FormAlert } from "@/components/auth/auth-card";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
 import { FeedForm } from "./feed-form";
 import { LinkForm } from "./link-form";
@@ -28,9 +29,9 @@ export function ImportComposer({ limits, knownUrls, configured }: { limits: Impo
   const known = useMemo(() => new Set(knownUrls), [knownUrls]);
   const baseId = useId();
   return (
-    <section aria-label="New import" className="rounded-3xl border border-border bg-surface/90 p-5 shadow-2xl shadow-black/40 backdrop-blur sm:p-7">
+    <Card tone="glow" role="region" aria-label="New import" className="p-5 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label="Import source" className="flex rounded-full border border-border bg-background/60 p-1">
+        <div role="tablist" aria-label="Import source" className="flex rounded-xl border border-border bg-surface-raised p-1">
           {TABS.map((item) => (
             <button
               key={item.id}
@@ -41,12 +42,16 @@ export function ImportComposer({ limits, knownUrls, configured }: { limits: Impo
               aria-controls={`${baseId}-${item.id}-panel`}
               onClick={() => setTab(item.id)}
               className={cn(
-                "relative flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
-                tab === item.id ? "text-foreground" : "text-muted hover:text-foreground",
+                "relative flex h-9 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-colors",
+                tab === item.id ? "text-background" : "text-muted hover:text-foreground",
               )}
             >
               {tab === item.id ? (
-                <motion.span layoutId={`${baseId}-pill`} className="absolute inset-0 rounded-full bg-surface-raised ring-1 ring-border-strong" />
+                <motion.span
+                  layoutId={`${baseId}-pill`}
+                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 rounded-lg bg-foreground shadow-sm"
+                />
               ) : null}
               <item.icon className={cn("relative size-4", tab === item.id && "text-brand")} aria-hidden />
               <span className="relative">{item.label}</span>
@@ -63,18 +68,19 @@ export function ImportComposer({ limits, knownUrls, configured }: { limits: Impo
       <div role="tabpanel" id={`${baseId}-${tab}-panel`} aria-labelledby={`${baseId}-${tab}-tab`} className="mt-5">
         {tab === "links" ? <LinkForm limits={limits} known={known} disabled={!configured} /> : <FeedForm limits={limits} disabled={!configured} />}
       </div>
-    </section>
+    </Card>
   );
 }
 
 function QuotaMeter({ left, limit }: { left: number; limit: number }) {
   return (
-    <div className="flex items-center gap-3 text-xs text-subtle">
+    <div className="flex items-center gap-3 text-xs text-muted">
+      <Gauge className="size-4 text-brand" aria-hidden />
       <span>
-        <span className="font-semibold text-foreground">{left}</span> of {limit} summaries left today
+        <span className="font-semibold text-foreground tabular-nums">{left}</span> of {limit} summaries left today
       </span>
-      <span className="h-1.5 w-20 overflow-hidden rounded-full bg-surface-raised">
-        <span className="block h-full bg-brand-gradient" style={{ width: `${limit > 0 ? (left / limit) * 100 : 0}%` }} />
+      <span className="h-1.5 w-20 overflow-hidden rounded-full bg-foreground/10">
+        <span className="block h-full rounded-full bg-brand-gradient" style={{ width: `${limit > 0 ? (left / limit) * 100 : 0}%` }} />
       </span>
     </div>
   );

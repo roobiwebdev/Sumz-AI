@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { createFeedImportAction, previewFeedAction } from "@/app/app/import/actions";
 import { FormAlert } from "@/components/auth/auth-card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -96,7 +97,7 @@ export function FeedForm({ limits, disabled }: { limits: ImportLimits; disabled:
               resetPreview();
             }}
             disabled={disabled}
-            className="h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground focus:border-brand/70 focus:ring-4 focus:ring-brand/10 focus:outline-none sm:w-28"
+            className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground focus:border-brand/70 focus:ring-4 focus:ring-brand/10 focus:outline-none sm:w-32"
           >
             {counts.map((count) => (
               <option key={count} value={count}>
@@ -120,7 +121,7 @@ export function FeedForm({ limits, disabled }: { limits: ImportLimits; disabled:
       {feed ? (
         <div className="flex justify-end">
           <Button onClick={startFeedImport} disabled={disabled || importing || newCount === 0} className="w-full sm:w-auto">
-            {importing ? <Spinner className="size-4 border-background border-r-transparent" /> : null}
+            {importing ? <Spinner className="size-4 border-on-brand border-r-transparent" /> : null}
             Import {newCount} new {newCount === 1 ? "post" : "posts"}
             {importing ? null : <ArrowRight className="size-4" aria-hidden />}
           </Button>
@@ -138,10 +139,12 @@ function FeedPreviewList({ feed }: { feed: LoadedFeed }) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      className="overflow-hidden rounded-2xl border border-border bg-background/50"
+      className="overflow-hidden rounded-2xl border border-border bg-background"
     >
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-        <Rss className="size-4 shrink-0 text-brand" aria-hidden />
+        <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand/12 text-brand">
+          <Rss className="size-3.5" aria-hidden />
+        </span>
         <p className="min-w-0 truncate text-sm font-semibold">{feed.title ?? new URL(feed.feedUrl).hostname}</p>
         <span className="ml-auto shrink-0 text-xs text-subtle">{feed.entries.length} posts</span>
       </div>
@@ -156,10 +159,10 @@ function FeedPreviewList({ feed }: { feed: LoadedFeed }) {
               </span>
             </span>
             {entry.duplicate ? (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-accent-soft/30 bg-accent-soft/10 px-2 py-0.5 text-[11px] font-semibold text-accent-soft">
+              <Badge tone="neutral" className="shrink-0 rounded-full">
                 <Copy className="size-3" aria-hidden />
                 In library
-              </span>
+              </Badge>
             ) : null}
           </li>
         ))}

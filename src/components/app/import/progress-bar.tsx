@@ -21,8 +21,8 @@ export function ImportProgressBar({ counts, active, size = "sm", label }: { coun
   const done = counts.succeeded + counts.failed + counts.skipped;
   const segments = [
     { key: "succeeded", value: counts.succeeded, className: "bg-brand-gradient" },
-    { key: "failed", value: counts.failed, className: "bg-danger/80" },
-    { key: "skipped", value: counts.skipped, className: "bg-border-strong" },
+    { key: "failed", value: counts.failed, className: "bg-danger" },
+    { key: "skipped", value: counts.skipped, className: "bg-subtle/60" },
   ];
   return (
     <div
@@ -31,12 +31,12 @@ export function ImportProgressBar({ counts, active, size = "sm", label }: { coun
       aria-valuemin={0}
       aria-valuemax={counts.total}
       aria-valuenow={done}
-      className={cn("relative flex w-full overflow-hidden rounded-full bg-surface-raised", size === "lg" ? "h-3" : "h-1.5")}
+      className={cn("relative flex w-full overflow-hidden rounded-full bg-foreground/8", size === "lg" ? "h-3.5 p-0.5" : "h-1.5")}
     >
       {segments.map((segment) => (
         <motion.span
           key={segment.key}
-          className={cn("h-full", segment.className)}
+          className={cn("h-full first:rounded-l-full last:rounded-r-full", segment.className, size === "lg" && segment.key === "succeeded" && "shadow-ember")}
           initial={false}
           animate={{ width: percent(segment.value, counts.total) }}
           transition={{ type: "spring", stiffness: 120, damping: 24 }}
@@ -45,7 +45,7 @@ export function ImportProgressBar({ counts, active, size = "sm", label }: { coun
       {active ? (
         <motion.span
           aria-hidden
-          className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-foreground/15 to-transparent"
+          className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-brand/30 to-transparent"
           initial={{ x: "-100%" }}
           animate={{ x: "300%" }}
           transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}

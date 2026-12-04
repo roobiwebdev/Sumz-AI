@@ -2,10 +2,10 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { RotateCcw, Sparkles } from "lucide-react";
 import { useMemo } from "react";
 import { chatDataSchemas, messageText, type ChatUIMessage } from "@/lib/chat";
 import type { LibraryStatus } from "@/server/chat/threads";
+import { ChatAlert } from "./chat-alert";
 import { readChatError } from "./chat-error";
 import { ChatComposer } from "./chat-composer";
 import { ConversationStart, EmptyLibrary } from "./chat-empty";
@@ -60,27 +60,16 @@ export function ChatView({ threadId, initialMessages, library, quota, configured
   }
 
   return (
-    <section aria-label="Conversation" className="flex h-[calc(100dvh-15rem)] min-h-[30rem] min-w-0 flex-col overflow-hidden rounded-3xl border border-border bg-surface/80 shadow-2xl shadow-black/40 backdrop-blur lg:h-[calc(100dvh-12rem)]">
-      <header className="flex items-center justify-between gap-3 border-b border-border/70 px-4 py-3 sm:px-5">
-        <h1 className="flex min-w-0 items-center gap-2 font-display text-base font-bold">
-          <Sparkles className="size-4 shrink-0 text-brand" aria-hidden />
-          <span className="truncate">
-            Chat with your <span className="text-gradient-brand">library</span>
-          </span>
-        </h1>
-        <span className="shrink-0 text-xs text-subtle">
-          {library.indexed}/{library.summaries} <span className="hidden sm:inline">articles</span> searchable
-        </span>
-      </header>
-
-      <div ref={scrollRef} className="scrollbar-brand min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6">
-        <div>
+    <section aria-label="Conversation" className="relative flex h-full min-w-0 flex-col overflow-hidden rounded-3xl card-surface">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-10 h-8 bg-gradient-to-b from-surface to-transparent" />
+      <div ref={scrollRef} className="scrollbar-brand min-h-0 flex-1 overflow-y-auto px-4 pt-6 pb-4 sm:px-8 sm:pt-8">
+        <div className="mx-auto max-w-3xl">
           {emptyLibrary ? (
             <EmptyLibrary />
           ) : messages.length === 0 ? (
             <ConversationStart library={library} disabled={blocked} onPick={ask} />
           ) : (
-            <ol className="space-y-6">
+            <ol className="space-y-8">
               {messages.map((message, index) => (
                 <ChatMessage key={message.id} message={message} streaming={busy && index === messages.length - 1} />
               ))}
@@ -88,20 +77,17 @@ export function ChatView({ threadId, initialMessages, library, quota, configured
             </ol>
           )}
           {failure ? (
-            <div role="alert" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
-              <span>{failure.message}</span>
-              {failure.code !== "quota_exceeded" ? (
-                <button type="button" onClick={() => void regenerate()} className="inline-flex items-center gap-1.5 font-medium underline-offset-4 hover:underline">
-                  <RotateCcw className="size-3.5" aria-hidden />
-                  Try again
-                </button>
-              ) : null}
+            <div className="mt-6">
+              <ChatAlert failure={failure} onRetry={() => void regenerate()} />
             </div>
           ) : null}
         </div>
       </div>
 
-      <ChatComposer busy={busy} disabled={blocked} remaining={remaining} limit={quota.limit} configured={configured} onSubmit={ask} onStop={() => void stop()} />
+      <div className="relative px-3 pb-3 sm:px-6 sm:pb-5">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-10 h-10 bg-gradient-to-t from-surface to-transparent" />
+        <ChatComposer busy={busy} disabled={blocked} remaining={remaining} limit={quota.limit} configured={configured} onSubmit={ask} onStop={() => void stop()} />
+      </div>
       <p className="sr-only" aria-live="polite">
         {status === "submitted" ? "Searching your library" : status === "ready" && messages.length > 0 ? "Answer ready" : ""}
       </p>
