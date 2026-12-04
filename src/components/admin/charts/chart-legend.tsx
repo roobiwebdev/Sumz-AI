@@ -5,7 +5,7 @@ import { CHART_TONES } from "./tones";
 /**
  * SOURCE OF TRUTH KEYWORDS: ChartLegend, legend, series key, color swatch
  * WHAT:  A row of colored swatches naming each series.
- * WHERE: LineChart, StackedBars, Donut, dashboard panels.
+ * WHERE: StackedBars, ActivityPanel.
  */
 export function ChartLegend({ items }: { items: Array<{ key: string; label: string; tone: ChartTone }> }) {
   return (

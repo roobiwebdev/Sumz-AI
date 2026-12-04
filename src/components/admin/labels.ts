@@ -12,19 +12,19 @@ type Display = { label: string; tone: ChartTone };
  */
 export const OP_DISPLAY: Record<UsageOp, Display> = {
   summarize: { label: "Summaries", tone: "brand" },
-  chat: { label: "Chat", tone: "accent" },
-  embed: { label: "Embeddings", tone: "accentSoft" },
+  chat: { label: "Chat", tone: "accentSoft" },
+  embed: { label: "Embeddings", tone: "muted" },
   import_item: { label: "Imports", tone: "brandStrong" },
   api_request: { label: "API requests", tone: "success" },
-  webhook_delivery: { label: "Webhooks", tone: "muted" },
+  webhook_delivery: { label: "Webhooks", tone: "accent" },
 };
 
-export const CHANNEL_DISPLAY: Record<UsageChannel, Display> = {
-  web: { label: "Web app", tone: "brand" },
-  api: { label: "Public API", tone: "accent" },
-  extension: { label: "Extension", tone: "accentSoft" },
-  import: { label: "Bulk import", tone: "brandStrong" },
-  system: { label: "System", tone: "muted" },
+export const CHANNEL_DISPLAY: Record<UsageChannel, { label: string }> = {
+  web: { label: "Web app" },
+  api: { label: "Public API" },
+  extension: { label: "Extension" },
+  import: { label: "Bulk import" },
+  system: { label: "System" },
 };
 
 export const STAGE_LABELS: Record<LatencyStage, string> = {

@@ -1,4 +1,5 @@
 import { formatAge, formatDateTime, formatMetric } from "@/lib/metric-format";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
 import type { AdminDashboard, ApiKeyUsage, JobFailure, JobKindHealth } from "@/server/admin/metrics";
 import { BarList } from "./charts/bar-list";
@@ -56,8 +57,8 @@ function apiKeyColumns(now: number): Column<ApiKeyUsage>[] {
       header: "Key",
       cell: (row) => (
         <span className="flex flex-col">
-          <span className="font-medium">{row.name ?? "Deleted key"}</span>
-          <span className="font-mono text-[11px] text-subtle">{row.start ? `${row.start}…` : row.apiKeyId.slice(0, 10)}</span>
+          <span className="font-medium whitespace-nowrap">{row.name ?? "Deleted key"}</span>
+          <span className="font-mono text-[11px] text-muted">{row.start ? `${row.start}…` : row.apiKeyId.slice(0, 10)}</span>
         </span>
       ),
     },
@@ -108,25 +109,25 @@ export function WebhookPanel({ webhooks }: Pick<AdminDashboard, "webhooks">) {
         <PanelEmpty>No webhook deliveries in this range.</PanelEmpty>
       ) : (
         <div className="space-y-4">
-          <p className="font-display text-4xl font-bold tabular-nums">
+          <p className="font-display text-5xl font-bold tracking-tight tabular-nums">
             <span className={cn(rate !== null && rate < 0.95 ? "text-danger" : "text-gradient-brand")}>{formatMetric(rate, "percent")}</span>
-            <span className="ml-2 align-middle text-sm font-normal text-subtle">delivered</span>
+            <span className="ml-2 align-middle text-sm font-normal text-muted">delivered</span>
           </p>
-          <div className="flex h-2 overflow-hidden rounded-full bg-surface-raised" aria-hidden>
-            <div className="bg-success" style={{ width: `${(webhooks.delivered / attempts) * 100}%` }} />
-            <div className="bg-danger" style={{ width: `${(webhooks.failed / attempts) * 100}%` }} />
+          <div className="flex h-2.5 gap-1 overflow-hidden rounded-full" aria-hidden>
+            <div className="rounded-full bg-success" style={{ width: `${(webhooks.delivered / attempts) * 100}%` }} />
+            <div className="rounded-full bg-danger" style={{ width: `${(webhooks.failed / attempts) * 100}%` }} />
           </div>
-          <dl className="grid grid-cols-2 gap-3 text-sm">
+          <dl className="grid grid-cols-2 gap-3 rounded-2xl border border-border bg-foreground/[0.025] p-4 text-sm">
             <div>
-              <dt className="text-xs text-subtle">Delivered</dt>
+              <dt className="text-xs text-muted">Delivered</dt>
               <dd className="tabular-nums">{formatMetric(webhooks.delivered, "count")}</dd>
             </div>
             <div>
-              <dt className="text-xs text-subtle">Failed</dt>
+              <dt className="text-xs text-muted">Failed</dt>
               <dd className="tabular-nums">{formatMetric(webhooks.failed, "count")}</dd>
             </div>
             <div className="col-span-2">
-              <dt className="text-xs text-subtle">Most common failure</dt>
+              <dt className="text-xs text-muted">Most common failure</dt>
               <dd className="font-mono text-xs">{webhooks.topError ?? "—"}</dd>
             </div>
           </dl>
@@ -168,14 +169,10 @@ export function QueuePanel({ queue, window }: Pick<AdminDashboard, "queue" | "wi
       description="Live, not limited to the range"
       className="lg:col-span-3"
       action={
-        <span
-          className={cn(
-            "rounded-full px-2.5 py-1 text-xs font-medium",
-            stale ? "bg-danger/10 text-danger ring-1 ring-danger/30" : "bg-success/10 text-success ring-1 ring-success/30",
-          )}
-        >
+        <Badge tone={stale ? "danger" : "success"}>
+          <span className={cn("size-1.5 rounded-full", stale ? "bg-danger" : "bg-success")} aria-hidden />
           {queue.oldestReadyAt ? `Oldest ready job waiting ${formatAge(queue.oldestReadyAt.getTime(), now)}` : "Nothing waiting"}
-        </span>
+        </Badge>
       }
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -195,15 +192,15 @@ function RecentJobFailures({ failures }: { failures: JobFailure[] }) {
   return (
     <ul aria-label="Recent job errors" className="min-w-0 space-y-2">
       {failures.map((failure) => (
-        <li key={failure.id} className="rounded-xl border border-border bg-background/40 p-3">
+        <li key={failure.id} className="rounded-2xl border border-border bg-foreground/[0.025] p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-mono text-foreground">{failure.kind}</span>
-            <span className={cn("rounded-full px-2 py-0.5", failure.status === "failed" ? "bg-danger/10 text-danger" : "bg-brand/10 text-brand")}>
+            <Badge tone={failure.status === "failed" ? "danger" : "brand"}>
               {failure.status === "failed" ? "failed" : "retrying"} · attempt {failure.attempts}/{failure.maxAttempts}
-            </span>
+            </Badge>
           </div>
           <p className="mt-1.5 line-clamp-2 font-mono text-[11px] break-all text-muted">{failure.lastError.slice(0, ERROR_PREVIEW_LENGTH)}</p>
-          <p className="mt-1 text-[11px] text-subtle">{formatDateTime(failure.at)}</p>
+          <p className="mt-1 text-[11px] text-muted">{formatDateTime(failure.at)}</p>
         </li>
       ))}
     </ul>

@@ -6,16 +6,17 @@ import { cn } from "@/lib/cn";
 import type { DomainHealth as DomainRow } from "@/server/admin/metrics";
 import { DataTable, type Column } from "./data-table";
 import { PanelEmpty } from "./panel";
+import { SegmentedTabs } from "./segmented-tabs";
 
 type View = "failing" | "slowest";
 
-const VIEWS: Array<{ id: View; label: string }> = [
-  { id: "failing", label: "Failing" },
-  { id: "slowest", label: "Slowest" },
+const VIEWS: Array<{ value: View; label: string }> = [
+  { value: "failing", label: "Failing" },
+  { value: "slowest", label: "Slowest" },
 ];
 
 const COLUMNS: Column<DomainRow>[] = [
-  { key: "domain", header: "Domain", className: "max-w-48 truncate font-medium", cell: (row) => row.domain },
+  { key: "domain", header: "Domain", className: "max-w-48 truncate font-medium", cell: (row) => <DomainCell domain={row.domain} /> },
   { key: "requests", header: "Requests", align: "right", cell: (row) => formatMetric(row.requests, "count") },
   {
     key: "failures",
@@ -23,7 +24,7 @@ const COLUMNS: Column<DomainRow>[] = [
     align: "right",
     cell: (row) => (
       <span className={cn(row.failures > 0 && "text-danger")}>
-        {formatMetric(row.failures, "count")} <span className="text-subtle">({formatMetric(row.failureRate, "percent")})</span>
+        {formatMetric(row.failures, "count")} <span className="text-muted">({formatMetric(row.failureRate, "percent")})</span>
       </span>
     ),
   },
@@ -42,28 +43,23 @@ export function DomainHealthTable({ failing, slowest }: { failing: DomainRow[]; 
   const rows = view === "failing" ? failing : slowest;
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label="Rank domains by" className="inline-flex rounded-full border border-border bg-background/60 p-1">
-        {VIEWS.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            role="tab"
-            aria-selected={view === option.id}
-            onClick={() => setView(option.id)}
-            className={cn(
-              "rounded-full px-3 py-1 text-xs font-medium transition-colors",
-              view === option.id ? "bg-surface-raised text-foreground ring-1 ring-border-strong" : "text-muted hover:text-foreground",
-            )}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <SegmentedTabs label="Rank domains by" options={VIEWS} value={view} onChange={setView} />
       {rows.length === 0 ? (
         <PanelEmpty>{view === "failing" ? "No domain failed in this range." : "Not enough summaries per domain yet."}</PanelEmpty>
       ) : (
         <DataTable caption={`${view === "failing" ? "Failing" : "Slowest"} domains`} columns={COLUMNS} rows={rows} rowKey={(row) => row.domain} />
       )}
     </div>
+  );
+}
+
+function DomainCell({ domain }: { domain: string }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2.5">
+      <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-raised font-mono text-[11px] text-muted uppercase" aria-hidden>
+        {domain.slice(0, 1)}
+      </span>
+      <span className="truncate">{domain}</span>
+    </span>
   );
 }

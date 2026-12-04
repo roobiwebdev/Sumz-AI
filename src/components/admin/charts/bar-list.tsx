@@ -27,17 +27,17 @@ export function BarList({
 }) {
   const max = Math.max(1, ...items.flatMap((item) => [item.value ?? 0, item.secondary ?? 0]));
   return (
-    <ul aria-label={label} className="space-y-3">
+    <ul aria-label={label} className="space-y-4">
       {items.map((item) => (
         <li key={item.key} className="space-y-1.5">
           <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="min-w-0 truncate text-muted">{item.label}</span>
-            <span className="shrink-0 tabular-nums">
+            <span className="shrink-0 font-medium tabular-nums">
               {formatMetric(item.value, format)}
-              {item.hint ? <span className="ml-1.5 text-xs text-subtle">{item.hint}</span> : null}
+              {item.hint ? <span className="ml-1.5 text-xs text-muted">{item.hint}</span> : null}
             </span>
           </div>
-          <div className="relative h-2 overflow-hidden rounded-full bg-surface-raised" aria-hidden>
+          <div className="relative h-2.5 overflow-hidden rounded-full bg-foreground/6" aria-hidden>
             {item.secondary != null && secondaryTone ? (
               <div
                 className={cn("absolute inset-y-0 left-0 rounded-full opacity-35", CHART_TONES[secondaryTone].swatch)}

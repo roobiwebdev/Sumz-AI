@@ -7,7 +7,7 @@ import { useState, type KeyboardEvent, type PointerEvent } from "react";
  * WHAT:  Tracks which x position of a chart is active, from the pointer or the arrow keys.
  * WHY:   Line and bar charts share one hover model so tooltips behave the same, and keyboard users can
  *        step through points (Left/Right, Home/End) instead of needing a mouse.
- * WHERE: LineChart, StackedBars.
+ * WHERE: AreaChart, StackedBars.
  */
 export function useHoverIndex(count: number, mode: "point" | "band") {
   const [index, setIndex] = useState<number | null>(null);

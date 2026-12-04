@@ -6,7 +6,7 @@ import type { ChartSeries } from "./series";
  * WHAT:  The chart's numbers as a real table that only screen readers see.
  * WHY:   An SVG drawing can't be read point by point; the table gives assistive tech the same data.
  *        The sr-only wrapper is a div because tables grow to fit their content and ignore width: 1px.
- * WHERE: LineChart, StackedBars, Donut.
+ * WHERE: AreaChart, StackedBars.
  */
 export function ChartDataTable({
   caption,

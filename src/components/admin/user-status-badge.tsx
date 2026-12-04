@@ -1,31 +1,32 @@
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
 import type { UserStatus } from "@/server/admin/users";
 
-const STYLES: Record<UserStatus, string> = {
-  active: "bg-success/10 text-success ring-success/25",
-  banned: "bg-danger/10 text-danger ring-danger/30",
-  unverified: "bg-surface-raised text-muted ring-border-strong",
+const STATUS_DISPLAY: Record<UserStatus, { tone: "success" | "danger" | "neutral"; dot: string }> = {
+  active: { tone: "success", dot: "bg-success" },
+  banned: { tone: "danger", dot: "bg-danger" },
+  unverified: { tone: "neutral", dot: "bg-subtle" },
 };
 
 /**
- * SOURCE OF TRUTH KEYWORDS: UserStatusBadge, user status pill, banned badge, active, unverified, RoleBadge
- * WHAT:  Small pills for a user's account status and role.
+ * SOURCE OF TRUTH KEYWORDS: UserStatusBadge, user status pill, banned badge, active, unverified, RoleBadge, PlanBadge
+ * WHAT:  Small pills for a user's account status (with a status dot), role and plan.
  * WHERE: /admin/users, /admin/users/[id].
  */
 export function UserStatusBadge({ status }: { status: UserStatus }) {
-  return <span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize ring-1", STYLES[status])}>{status}</span>;
+  const display = STATUS_DISPLAY[status];
+  return (
+    <Badge tone={display.tone} className="capitalize">
+      <span className={cn("size-1.5 rounded-full", display.dot)} aria-hidden />
+      {status}
+    </Badge>
+  );
 }
 
 export function RoleBadge({ role }: { role: string | null }) {
-  const admin = role === "admin";
-  return (
-    <span
-      className={cn(
-        "inline-flex rounded-full px-2 py-0.5 text-xs font-medium ring-1",
-        admin ? "bg-brand/10 text-brand ring-brand/30" : "text-muted ring-border",
-      )}
-    >
-      {admin ? "Admin" : "User"}
-    </span>
-  );
+  return role === "admin" ? <Badge tone="brand">Admin</Badge> : <Badge>User</Badge>;
+}
+
+export function PlanBadge({ plan }: { plan: string }) {
+  return <Badge>{`${plan.charAt(0).toUpperCase()}${plan.slice(1)} plan`}</Badge>;
 }

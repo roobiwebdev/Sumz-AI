@@ -5,7 +5,7 @@ import type { ChartTone } from "./tones";
  * WHAT:  The data shape every time-series chart takes: one value per x label per series.
  * WHY:   Server pages build plain serialisable arrays (labels pre-formatted) so client charts need no
  *        date logic and receive no functions.
- * WHERE: LineChart, StackedBars, ChartDataTable, src/app/admin/page.tsx.
+ * WHERE: AreaChart, StackedBars, ChartDataTable, src/app/admin/page.tsx.
  */
 export type ChartSeries = { key: string; label: string; tone: ChartTone; values: number[] };
 

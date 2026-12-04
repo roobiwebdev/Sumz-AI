@@ -26,12 +26,12 @@ export function DataTable<Row>({
       <table className="w-full min-w-max text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-border text-xs text-subtle">
+          <tr className="border-b border-border">
             {columns.map((column) => (
               <th
                 key={column.key}
                 scope="col"
-                className={cn("px-2 pb-2 font-medium first:pl-0 last:pr-0", column.align === "right" ? "text-right" : "text-left")}
+                className={cn("px-3 pb-3 font-mono text-[11px] font-medium tracking-wider whitespace-nowrap text-muted uppercase first:pl-0 last:pr-0", column.align === "right" ? "text-right" : "text-left")}
               >
                 {column.header}
               </th>
@@ -40,12 +40,12 @@ export function DataTable<Row>({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="border-b border-border/60 last:border-0">
+            <tr key={rowKey(row)} className="border-b border-border/60 transition-colors last:border-0 hover:bg-foreground/[0.025]">
               {columns.map((column) => (
                 <td
                   key={column.key}
                   className={cn(
-                    "px-2 py-2.5 align-middle first:pl-0 last:pr-0",
+                    "px-3 py-3 align-middle first:pl-0 last:pr-0",
                     column.align === "right" && "text-right tabular-nums",
                     column.className,
                   )}
