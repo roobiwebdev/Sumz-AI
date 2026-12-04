@@ -22,6 +22,11 @@ export function Reveal({ children, delay = 0, className }: { children: ReactNode
   );
 }
 
+/**
+ * SOURCE OF TRUTH KEYWORDS: SectionHeading, eyebrow, section title, marketing heading
+ * WHAT:  A revealed eyebrow + display heading + optional lead paragraph, centered or left-aligned.
+ * WHERE: Landing sections, /extension.
+ */
 export function SectionHeading({
   eyebrow,
   title,
@@ -35,7 +40,7 @@ export function SectionHeading({
 }) {
   return (
     <Reveal className={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-xl"}>
-      <p className="text-xs font-semibold tracking-[0.2em] text-brand uppercase">{eyebrow}</p>
+      <p className="font-mono text-[11px] tracking-wider text-brand uppercase">{eyebrow}</p>
       <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-balance sm:text-5xl">{title}</h2>
       {description ? <p className="mt-4 text-base text-pretty text-muted sm:text-lg">{description}</p> : null}
     </Reveal>

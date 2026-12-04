@@ -2,6 +2,7 @@ import { Clock } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { easeInOut, span } from "../ease";
 import { CLUTTER, CONTENT, T } from "../script";
+import { FLOAT_SHADOW } from "../../depth";
 
 export const ARTICLE = {
   host: "longreads.example",
@@ -124,7 +125,7 @@ export function ArticlePage({
       </Clutter>
 
       <Clutter t={clutterT} i={1} style={{ left: 24, right: 24, bottom: 20 }}>
-        <div className="flex items-center gap-4 rounded-2xl bg-background px-5 py-4 text-foreground shadow-2xl">
+        <div className={`flex items-center gap-4 rounded-2xl bg-background px-5 py-4 text-foreground ${FLOAT_SHADOW}`}>
           <p className="flex-1 text-[14px] text-muted">
             We use cookies to personalise ads and measure traffic. You can change this any time.
           </p>
@@ -136,7 +137,7 @@ export function ArticlePage({
       {popup > 0 ? (
         <Clutter t={clutterT} i={4} style={{ top: 150, left: 400, width: 300, opacity: popup }}>
           <div
-            className="rounded-2xl border border-muted/30 bg-foreground p-5 shadow-[0_30px_60px_-15px_rgb(0_0_0/0.45)]"
+            className={`rounded-2xl border border-muted/30 bg-foreground p-5 ${FLOAT_SHADOW}`}
             style={{ opacity: popup, transform: `scale(${0.94 + popup * 0.06})` }}
           >
             <p className="font-display text-[19px] font-bold">Get the weekly read</p>

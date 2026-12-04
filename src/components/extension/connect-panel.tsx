@@ -85,7 +85,7 @@ function Review({
           Cancel
         </Button>
         <Button onClick={onAllow} disabled={connecting || bridgeStatus !== "ready"}>
-          {connecting ? <Spinner className="size-4 border-background border-r-transparent" /> : null}
+          {connecting ? <Spinner className="size-4 border-on-brand border-r-transparent" /> : null}
           {connecting ? "Connecting" : "Allow"}
         </Button>
       </div>
@@ -98,7 +98,7 @@ function PermissionList({ title, items, tone }: { title: string; items: readonly
   const Icon = tone === "can" ? Check : X;
   return (
     <div>
-      <p className="text-xs font-semibold tracking-[0.16em] text-subtle uppercase">{title}</p>
+      <p className="font-mono text-[11px] tracking-wider text-subtle uppercase">{title}</p>
       <ul className="mt-3 space-y-2.5">
         {items.map((item) => (
           <li key={item} className="flex items-start gap-3 text-sm">

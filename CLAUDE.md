@@ -118,6 +118,7 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 | Extension: API client, storage, tab reading | `extension/lib/api.ts`, `extension/lib/storage.ts`, `extension/lib/tab.ts` |
 | Buttons, inputs, logo, typewriter| `src/components/ui/*`                                       |
 | Hero film timing (beats, cursor, captions, sound cues) | `src/components/landing/film/script.ts` |
+| Landing sections, real limits in copy, mock shadows | `src/components/landing/sections/*`, `landing/limits.ts` (`LandingLimits`, built from env in `src/app/page.tsx`), `landing/depth.ts` (`DEPTH_SHADOW`, `FLOAT_SHADOW`) |
 | Shared rAF loop + visible-only clocks | `src/components/landing/film/frame.ts` (`onFrame`, `whileVisible`, `useLoop`) |
 | Safe post-login redirects        | `src/lib/safe-redirect.ts`                                  |
 | Share links, cached share reads, view counts | `src/server/sharing.ts` (`shareSummary`, `unshareSummary`, `getSharedSummary`, `recordView`, `invalidateSharedSummary`) |
@@ -177,7 +178,7 @@ Inline comments explain outcomes and intent, not syntax. Keep them short.
 - Reduced motion is handled globally by `<MotionConfig reducedMotion="user">` in `src/components/providers.tsx`. Never branch render output on `useReducedMotion()` (it breaks hydration); read it only inside effects.
 - Grids that hold long text need `grid-cols-1` (minmax(0,1fr)) and `min-w-0` children, or they push the page wider than the phone screen.
 - Landing copy stays honest: no invented testimonials, user counts or logos. Demo content uses `.example` domains.
-- **Hero film** (`src/components/landing/film/`): a code-drawn product film. `Scene` is a pure function of `t`; every timestamp, cursor point, caption and sound cue lives in `script.ts`, and the mocks in `mock/` mirror the real `/app` UI, so change them when that UI changes. No CSS keyframes or `Math.random()` for story beats (use `random(seed)` from `ease.ts`). The feature cards in `landing/cards/` use the same helpers via `useLoop`.
+- **Hero film** (`src/components/landing/film/`): a code-drawn product film. `Scene` is a pure function of `t`; every timestamp, cursor point, caption and sound cue lives in `script.ts`, and the mocks in `mock/` mirror the real `/app` UI, so change them when that UI changes. No CSS keyframes or `Math.random()` for story beats (use `random(seed)` from `ease.ts`). The looping scenes in `landing/cards/` (rendered inside `SceneStage`) use the same helpers via `useLoop`.
 - Icons: `lucide-react`. Follow `web-design-guidelines`, `vercel-react-best-practices` and `vercel-composition-patterns`.
 
 ## 6. Workflow skills: isolate, build, prove, ship
