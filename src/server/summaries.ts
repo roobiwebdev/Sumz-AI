@@ -9,6 +9,7 @@ import { emitEvent } from "./events";
 import { JOB_KINDS } from "./jobs/kinds";
 import { enqueue, kickWorker } from "./jobs/queue";
 import { reserveQuota } from "./quota";
+import { invalidateSharedSummary } from "./sharing";
 import { domainOf, finishUsage, startTimer } from "./telemetry";
 
 export { usageToday } from "./quota";
@@ -183,13 +184,16 @@ export async function getSummary(userId: string, id: string): Promise<SummaryIte
 }
 
 export async function deleteSummary(userId: string, id: string): Promise<boolean> {
-  return db.transaction(async (tx) => {
+  const deleted = await db.transaction(async (tx) => {
     const [row] = await tx
       .delete(schema.summary)
       .where(and(eq(schema.summary.id, id), eq(schema.summary.userId, userId)))
       .returning(summaryColumns);
-    if (!row) return false;
+    if (!row) return null;
     await emitEvent(tx, { type: "summary.deleted", userId, data: { id: row.id, url: row.url } });
-    return true;
+    return row;
   });
+  // A deleted summary's public page must 404 on the next request, whichever channel deleted it.
+  if (deleted?.shareSlug) invalidateSharedSummary(deleted.shareSlug);
+  return deleted !== null;
 }

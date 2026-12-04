@@ -18,6 +18,7 @@ export const metadata: Metadata = {
     siteName: "Sumz AI",
     type: "website",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#050505" };

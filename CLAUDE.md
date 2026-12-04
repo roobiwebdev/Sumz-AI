@@ -41,6 +41,7 @@ src/app/(auth)/*            sign-in, sign-up, forgot-password, reset-password, c
 src/app/app/*               Signed-in product: page.tsx (data), actions.ts (server actions), layout.tsx (guard + header)
 src/app/api/auth/[...all]   Better Auth HTTP handler
 src/app/admin/*             Admin area (requireAdmin; 404 for everyone else)
+src/app/s/[slug]            Public share page (ISR, noindex) + opengraph/twitter images
 src/app/api/jobs/run        Background job worker (Vercel Cron every minute, Bearer CRON_SECRET)
 src/proxy.ts                Next 16 proxy (never create middleware.ts): cookie-only redirect of /app/* and /admin/* to /sign-in
 src/server/                 Server-only modules (env, auth, session, email, summaries, quota, telemetry, jobs, events)
@@ -60,6 +61,7 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 - **Events:** `emitEvent(tx, { type, userId, data })` (`src/server/events.ts`) enqueues an `event.dispatch` job; event names live in `src/lib/events.ts`.
 - **Auth plugins:** API keys (`@better-auth/api-key`, prefix `sumz_live_`) resolved by `requireApiUser(request)` in `src/server/api-auth.ts`; admin plugin (role, ban). Emails in `ADMIN_EMAILS` get the admin role on sign-up and sign-in. The Better Auth CLI is deprecated: keep `src/db/schema/auth.ts` in step with plugins by hand.
 - **Rate limits:** `hitRateLimit(key, limit, windowSeconds)` in `src/server/rate-limit.ts` (Postgres fixed window).
+- **Share pages (`/s/[slug]`):** `src/server/sharing.ts`. A share is a 12-byte base64url `summary.share_slug`; unsharing nulls it, resharing mints a new one. The page is ISR (`revalidate = 3600`, empty `generateStaticParams`, `noindex`) and reads through `getSharedSummary()` (`unstable_cache`, tag `share:<slug>`). `invalidateSharedSummary()` (`revalidateTag(tag, { expire: 0 })` + `revalidatePath`) runs on unshare and inside `deleteSummary()`, so every delete path kills the page at once. The public shape never includes the owner or article text. Views are counted by the `ViewBeacon` client POST to `/api/share/[slug]/view` (once per tab via sessionStorage, 5 per IP+slug per hour, bots ignored, always 204). Social cards come from `renderOgCard()` in `src/server/og-image.tsx` with bundled Inter TTFs in `src/assets/fonts` (OFL); Satori can't read variable or woff2 fonts.
 
 ### Single sources of truth (grep these first)
 
@@ -88,6 +90,12 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 | Hero film timing (beats, cursor, captions, sound cues) | `src/components/landing/film/script.ts` |
 | Shared rAF loop + visible-only clocks | `src/components/landing/film/frame.ts` (`onFrame`, `whileVisible`, `useLoop`) |
 | Safe post-login redirects        | `src/lib/safe-redirect.ts`                                  |
+| Share links, cached share reads, view counts | `src/server/sharing.ts` (`shareSummary`, `unshareSummary`, `getSharedSummary`, `recordView`, `invalidateSharedSummary`) |
+| Social (OG/Twitter) images       | `src/server/og-image.tsx` (`renderOgCard`, `OG_IMAGE_SIZE`)  |
+| Labelled summary rendering       | `src/components/summary/summary-sections.tsx` (`SummarySections`) |
+| Link host for display            | `src/lib/url.ts` (`hostnameOf`, `displayHost`)              |
+| Copy to clipboard, icon buttons  | `src/components/ui/copy-button.tsx` (`useCopy`, `CopyButton`), `src/components/ui/icon-button.tsx` |
+| Bot user-agent check             | `src/lib/bots.ts` (`isBot`)                                 |
 
 ## 3. TypeScript
 
