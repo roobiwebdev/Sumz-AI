@@ -1,0 +1,30 @@
+@import "tailwindcss";
+@import "../../src/styles/brand.css";
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("./fonts/satoshi-700.woff2") format("woff2");
+  font-weight: 700 900;
+  font-display: swap;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply min-h-dvh bg-background text-foreground font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

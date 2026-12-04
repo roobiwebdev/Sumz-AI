@@ -29,6 +29,13 @@ npm run db:generate    # SQL migration from src/db/schema → drizzle/
 npm run db:migrate     # apply migrations to DATABASE_URL
 npm run db:studio      # browse the database
 npm run auth:generate  # regenerate src/db/schema/auth.ts after changing Better Auth plugins/fields
+
+# Browser extension (its own package; not part of the Next build, tsconfig or eslint)
+cd extension && npm install
+npm run dev            # WXT dev build for Chrome against http://localhost:3102 (dev:firefox for Firefox)
+npm run build          # production build → .output/chrome-mv3 (app URL https://sumz.roobi.dev)
+npm run zip            # Chrome + Firefox zips, copied to public/downloads/ (commit them)
+npm run check-types    # wxt prepare + tsc
 ```
 
 ## 2. Architecture
@@ -42,6 +49,10 @@ src/app/app/*               Signed-in product: page.tsx (data), actions.ts (serv
 src/app/api/auth/[...all]   Better Auth HTTP handler
 src/app/admin/*             Admin area (requireAdmin; 404 for everyone else)
 src/app/api/jobs/run        Background job worker (Vercel Cron every minute, Bearer CRON_SECRET)
+src/app/extension, /privacy  Extension landing page (zip downloads) and privacy policy
+src/app/(auth)/extension/connect  Extension consent page (mints the extension's API key)
+src/app/api/extension/*     Extension API: summarize, me, recent, disconnect (API key + CORS for extension origins)
+extension/                  WXT browser extension (React, Tailwind v4, Chrome MV3 side panel + Firefox MV2 sidebar)
 src/proxy.ts                Next 16 proxy (never create middleware.ts): cookie-only redirect of /app/* and /admin/* to /sign-in
 src/server/                 Server-only modules (env, auth, session, email, summaries, quota, telemetry, jobs, events)
 src/db/                     Drizzle client + schema; migrations in drizzle/
@@ -60,6 +71,7 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 - **Events:** `emitEvent(tx, { type, userId, data })` (`src/server/events.ts`) enqueues an `event.dispatch` job; event names live in `src/lib/events.ts`.
 - **Auth plugins:** API keys (`@better-auth/api-key`, prefix `sumz_live_`) resolved by `requireApiUser(request)` in `src/server/api-auth.ts`; admin plugin (role, ban). Emails in `ADMIN_EMAILS` get the admin role on sign-up and sign-in. The Better Auth CLI is deprecated: keep `src/db/schema/auth.ts` in step with plugins by hand.
 - **Rate limits:** `hitRateLimit(key, limit, windowSeconds)` in `src/server/rate-limit.ts` (Postgres fixed window).
+- **Browser extension:** `/extension` is a separate WXT project (own `package.json`, excluded from the root tsconfig and eslint). It imports only `src/lib/extension-contract.ts` (Zod) and `src/styles/brand.css` from the app. Connect flow: the panel saves a random `state` and opens `/extension/connect?state=…`; Allow runs `connectExtensionAction`, which revokes any previous "Browser extension" key and mints a new one; the page hands it to the extension's content script with `window.postMessage` (same origin and window only, never in a URL), the content script stores it only if the state matches, replies `sumz:stored`, then the tab closes. Summarize: the panel injects `extract.js` (Mozilla Readability on the live DOM) into the tab and sends `{url, title, text}`; if the tab can't be read it sends the URL alone and the server fetches it. `activeTab` is granted by the toolbar click, the context menu and Alt+Shift+S, so the panel can read a tab only after one of those. App URL is baked in at build time (`extension/lib/app-url.ts`, override with `WXT_APP_URL`). Routes under `/api/extension/*` use `withExtensionAuth` (API key, per-key rate limit: 10 summaries/min, `API_RATE_LIMIT_PER_MINUTE` for reads) and allow CORS only from `chrome-extension://` and `moz-extension://` origins.
 
 ### Single sources of truth (grep these first)
 
@@ -83,7 +95,12 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 | Summaries: call, cap, store      | `src/server/summaries.ts`                                   |
 | Safe page fetch + text extraction| `src/server/article.ts` (`safeFetch`, `fetchArticle`, `isPublicUrl`) |
 | Transactional email              | `src/server/email.ts` (`sendActionEmail`, `escapeHtml`)     |
-| Brand colors, fonts, gradients   | `src/app/globals.css` (`@theme` tokens + brand utilities)   |
+| Brand colors, fonts, gradients   | `src/styles/brand.css` (`@theme` tokens, gradient utilities; shared with the extension), `src/app/globals.css` (web-only utilities) |
+| Extension API contract (Zod)     | `src/lib/extension-contract.ts` (requests, responses, error codes, connect messages) |
+| Extension HTTP frame + CORS      | `src/server/extension-http.ts` (`withExtensionAuth`, `extensionPreflight`, `extensionError`) |
+| Extension key + panel data       | `src/server/extension.ts` (`connectExtension`, `revokeExtensionKey`, `extensionProfile`, `recentForExtension`) |
+| Extension download paths         | `src/lib/extension-downloads.ts`                            |
+| Extension: API client, storage, tab reading | `extension/lib/api.ts`, `extension/lib/storage.ts`, `extension/lib/tab.ts` |
 | Buttons, inputs, logo, typewriter| `src/components/ui/*`                                       |
 | Hero film timing (beats, cursor, captions, sound cues) | `src/components/landing/film/script.ts` |
 | Shared rAF loop + visible-only clocks | `src/components/landing/film/frame.ts` (`onFrame`, `whileVisible`, `useLoop`) |

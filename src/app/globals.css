@@ -1,41 +1,13 @@
 @import "tailwindcss";
 
+@import "../styles/brand.css";
+
 /*
- * SOURCE OF TRUTH KEYWORDS: brand tokens, theme, colors, fonts, gradients, grid background, aurora
- * WHAT:  The Sumz AI design tokens and the few brand utilities Tailwind can't express.
- * WHY:   Every page reads color and type from here; components never hardcode hex values.
- * WHERE: All of src/app and src/components.
+ * SOURCE OF TRUTH KEYWORDS: globals.css, base styles, grid background, aurora, glass, film wallpaper
+ * WHAT:  Base element styles and the web-only brand utilities (they use /brand assets or page effects).
+ * WHY:   Tokens live in src/styles/brand.css so the extension shares them; this file adds what only the site needs.
+ * WHERE: src/app/layout.tsx.
  */
-@theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Satoshi", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-
-  --color-background: #050505;
-  --color-surface: #0c0c0c;
-  --color-surface-raised: #141414;
-  --color-border: #232323;
-  --color-border-strong: #3a3a3a;
-  --color-foreground: #f5f5f5;
-  --color-muted: #a3a3a3;
-  --color-subtle: #737373;
-
-  --color-brand: #f59e0b;
-  --color-brand-strong: #ea580c;
-  --color-brand-soft: #eab308;
-  --color-accent: #2563eb;
-  --color-accent-soft: #0891b2;
-  --color-danger: #f87171;
-  --color-success: #4ade80;
-
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-spin-slow: spin 1s linear infinite;
-
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-}
-
 @layer base {
   html {
     color-scheme: dark;
@@ -53,22 +25,6 @@
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
-}
-
-@utility text-gradient-brand {
-  background-image: linear-gradient(90deg, var(--color-brand), var(--color-brand-strong), var(--color-brand-soft));
-  background-clip: text;
-  color: transparent;
-}
-
-@utility text-gradient-accent {
-  background-image: linear-gradient(90deg, var(--color-accent), var(--color-accent-soft));
-  background-clip: text;
-  color: transparent;
-}
-
-@utility bg-brand-gradient {
-  background-image: linear-gradient(90deg, var(--color-brand), var(--color-brand-strong));
 }
 
 /* The original Sumz grid, faded at the edges */
@@ -110,11 +66,6 @@
     radial-gradient(40% 45% at 15% 15%, color-mix(in oklab, var(--color-accent) 22%, transparent), transparent 70%),
     url("/brand/grid.svg");
   background-size: auto, auto, auto, 100px 100px;
-}
-
-@utility scrollbar-brand {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-brand-strong) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

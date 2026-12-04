@@ -15,7 +15,9 @@ export function Footer() {
             <ul className="mt-3 space-y-2 text-subtle">
               <li><Link href="/#how-it-works" className="hover:text-foreground">How it works</Link></li>
               <li><Link href="/#features" className="hover:text-foreground">Features</Link></li>
+              <li><Link href="/extension" className="hover:text-foreground">Browser extension</Link></li>
               <li><Link href="/#faq" className="hover:text-foreground">Questions</Link></li>
+              <li><Link href="/privacy" className="hover:text-foreground">Privacy</Link></li>
             </ul>
           </div>
           <div>
