@@ -42,7 +42,9 @@ src/app/app/*               Signed-in product: page.tsx (data), actions.ts (serv
 src/app/api/auth/[...all]   Better Auth HTTP handler
 src/app/admin/*             Admin area (requireAdmin; 404 for everyone else)
 src/app/s/[slug]            Public share page (ISR, noindex) + opengraph/twitter images
+src/app/admin/*             Admin area (requireAdmin; 404 for everyone else): overview dashboard, users, audit log
 src/app/api/jobs/run        Background job worker (Vercel Cron every minute, Bearer CRON_SECRET)
+src/app/api/cron/daily      Daily maintenance (Vercel Cron 06:00 UTC, Bearer CRON_SECRET): retention + spend alert
 src/proxy.ts                Next 16 proxy (never create middleware.ts): cookie-only redirect of /app/* and /admin/* to /sign-in
 src/server/                 Server-only modules (env, auth, session, email, summaries, quota, telemetry, jobs, events)
 src/db/                     Drizzle client + schema; migrations in drizzle/
@@ -63,6 +65,7 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 - **Rate limits:** `hitRateLimit(key, limit, windowSeconds)` in `src/server/rate-limit.ts` (Postgres fixed window).
 - **Share pages (`/s/[slug]`):** `src/server/sharing.ts`. A share is a 12-byte base64url `summary.share_slug`; unsharing nulls it, resharing mints a new one. The page is ISR (`revalidate = 3600`, empty `generateStaticParams`, `noindex`) and reads through `getSharedSummary()` (`unstable_cache`, tag `share:<slug>`). `invalidateSharedSummary()` (`revalidateTag(tag, { expire: 0 })` + `revalidatePath`) runs on unshare and inside `deleteSummary()`, so every delete path kills the page at once. The public shape never includes the owner or article text. Views are counted by the `ViewBeacon` client POST to `/api/share/[slug]/view` (once per tab via sessionStorage, 5 per IP+slug per hour, bots ignored, always 204). Social cards come from `renderOgCard()` in `src/server/og-image.tsx` with bundled Inter TTFs in `src/assets/fonts` (OFL); Satori can't read variable or woff2 fonts.
 - **Bulk import (`/app/import`):** `import_job` + `import_item` tables (`src/db/schema/import.ts`), service in `src/server/imports/`. Pasted links or an RSS/Atom feed (`fetchFeed`, fast-xml-parser over `safeFetch`, follows a blog page's `<link rel="alternate">`) become items; `previewLinkList` (`src/lib/import-input.ts`) runs in the browser for the live preview and again on the server. Duplicates use `normalizeUrl` (`src/lib/url-normalize.ts`) against the batch, the user's summaries and links already importing. Items don't all go to the job queue at once: `dispatchImportItems()` hands out slots (3 running per user, 8 globally, round-robin) by marking items `running` and enqueueing one `import.item` job each; every item transition takes `lockImportScheduling()` first and refills slots in the same transaction. Counters and the `import.completed` event commit with the item's final status (`finishImportItem`). `quota_exceeded` marks the rest of that import `over_quota`; `ai_busy`/`ai_unavailable`/`fetch_failed` retry via job backoff (max 3 attempts, slot kept); other failures are final. Pages poll `GET /api/imports` and `/api/imports/[id]` every 2 s (`usePolled`, paused while the tab is hidden).
+- **Admin + observability:** `/admin` reads only the `usage_event` ledger, `job`, `user`, `summary` and `apikey` tables (no other feature's tables), so it works on any branch. Queries live in `src/server/admin/metrics.ts` (raw SQL with `percentile_cont`, `date_bin` + `generate_series` for gap-free buckets, rows validated with Zod via `queryRows`); `?range=24h|7d|30d` is parsed by `parseAdminRange`. Charts are hand-rolled SVG in `src/components/admin/charts/` (0..100 viewBox stretched with `preserveAspectRatio="none"`, HTML axis text, hidden data table for screen readers); no chart library. Bans go through `banUserAsAdmin` / `unbanUserAsAdmin` (`src/server/admin/users.ts`), which call Better Auth's `banUser` / `unbanUser` (sessions are deleted) and write `admin_audit`. Admins and yourself can't be banned. The daily cron deletes ledger rows > 90 days and done/canceled jobs > 7 days in 5,000-row batches, prunes rate-limit buckets > 1 day, emails `ADMIN_EMAILS` when yesterday's spend > `ALERT_DAILY_SPEND_USD`, and records a `maintenance.daily` audit row with a null actor (= system). Demo data for a dev branch: `scripts/seed-usage.sql`.
 
 ### Single sources of truth (grep these first)
 
@@ -102,6 +105,13 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 | Import JSON shapes (pages + polling) | `src/lib/import-view.ts` (`importDetailView`, `isImportActive`) |
 | Bulk import service              | `src/server/imports/*` (`createLinkImport`, `fetchFeed`, `dispatchImportItems`, `finishImportItem`, `cancelImport`) |
 | Polling hook                     | `src/components/app/import/use-polled.ts` (`usePolled`)     |
+| Admin dashboard queries          | `src/server/admin/metrics.ts` (`getDashboard`, `metricsWindow`), `src/server/admin/sql.ts` (`queryRows`) |
+| Admin user list, detail, bans    | `src/server/admin/users.ts` (`listAdminUsers`, `banUserAsAdmin`), `moderation-rules.ts` |
+| Admin audit log                  | `src/server/admin/audit.ts` (`recordAudit`), `src/db/schema/admin-audit.ts` (`ADMIN_AUDIT_ACTIONS`) |
+| Daily cron (retention, spend alert) | `src/server/admin/maintenance.ts` (`runDailyMaintenance`); auth `src/server/cron-auth.ts` (`isCronRequest`) |
+| Dashboard ranges + number formats | `src/lib/admin-range.ts` (`RANGE_SPECS`), `src/lib/metric-format.ts` (`formatMetric`) |
+| SVG charts (line, stacked, donut, bars, sparkline) | `src/components/admin/charts/*` (`CHART_TONES`, `scale.ts`) |
+| Operator notice emails           | `src/server/email.ts` (`sendNoticeEmail`)                   |
 
 ## 3. TypeScript
 

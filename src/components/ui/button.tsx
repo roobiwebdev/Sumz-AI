@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
  * WHY:   Landing, auth and app share identical buttons; variants instead of ad-hoc classes.
  * WHERE: src/components/landing/*, src/components/auth/*, src/components/app/*.
  */
-type Variant = "primary" | "secondary" | "ghost" | "outline";
+type Variant = "primary" | "secondary" | "ghost" | "outline" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
@@ -17,6 +17,7 @@ const variants: Record<Variant, string> = {
   secondary: "bg-foreground text-background hover:bg-foreground/90",
   outline: "border border-border-strong bg-surface/60 text-foreground hover:bg-surface-raised hover:border-subtle",
   ghost: "text-muted hover:text-foreground hover:bg-surface-raised",
+  danger: "border border-danger/40 bg-danger/10 text-danger hover:bg-danger/20",
 };
 
 const sizes: Record<Size, string> = {
