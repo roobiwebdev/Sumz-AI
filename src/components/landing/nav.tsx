@@ -9,9 +9,10 @@ import { Logo } from "@/components/ui/logo";
 import { cn } from "@/lib/cn";
 
 const links = [
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#features", label: "Features" },
-  { href: "#faq", label: "Questions" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#features", label: "Features" },
+  { href: "/extension", label: "Extension" },
+  { href: "/#faq", label: "Questions" },
 ] as const;
 
 export function Nav({ signedIn }: { signedIn: boolean }) {
