@@ -30,6 +30,7 @@ const schema = z.object({
   API_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(60),
   IMPORT_MAX_ITEMS: z.coerce.number().int().positive().default(50),
   ALERT_DAILY_SPEND_USD: z.coerce.number().positive().optional(),
+  SALES_EMAIL: z.string().trim().email().optional().or(z.literal("").transform(() => undefined)),
   ADMIN_EMAILS: z
     .string()
     .default("")
