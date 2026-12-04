@@ -1,5 +1,8 @@
 import "server-only";
+import { apiKey } from "@better-auth/api-key";
 import { betterAuth } from "better-auth";
+import { admin } from "better-auth/plugins";
+import { eq } from "drizzle-orm";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { db, schema } from "@/db";
@@ -7,11 +10,26 @@ import { sendActionEmail } from "./email";
 import { integrations, serverEnv } from "./env";
 
 /**
- * SOURCE OF TRUTH KEYWORDS: auth, betterAuth, session, sign in, sign up, google oauth, email verification, password reset
- * WHAT:  The Better Auth server instance: email + password, Google, verification and reset emails.
- * WHY:   All authentication rules (providers, session length, rate limits, email flows) live here once.
+ * SOURCE OF TRUTH KEYWORDS: auth, betterAuth, session, sign in, google oauth, api keys, admin role, ban, ADMIN_EMAILS
+ * WHAT:  The Better Auth server instance: email + password, Google, verification and reset emails,
+ *        API keys (`sumz_live_…`) and the admin plugin (roles, bans). ADMIN_EMAILS get the admin role.
+ * WHY:   All authentication rules (providers, session length, rate limits, email flows, key format,
+ *        who is an admin) live here once.
  * WHERE: src/app/api/auth/[...all]/route.ts, src/server/session.ts.
  */
+export const API_KEY_PREFIX = "sumz_live_";
+
+function isAdminEmail(email: string): boolean {
+  return serverEnv.ADMIN_EMAILS.includes(email.toLowerCase());
+}
+
+async function promoteListedAdmin(userId: string): Promise<void> {
+  const [row] = await db.select({ email: schema.user.email, role: schema.user.role }).from(schema.user).where(eq(schema.user.id, userId));
+  if (row && row.role !== "admin" && isAdminEmail(row.email)) {
+    await db.update(schema.user).set({ role: "admin" }).where(eq(schema.user.id, userId));
+  }
+}
+
 export const auth = betterAuth({
   appName: "Sumz AI",
   database: drizzleAdapter(db, { provider: "pg", schema, transaction: true }),
@@ -76,7 +94,30 @@ export const auth = betterAuth({
       "/send-verification-email": { window: 300, max: 3 },
     },
   },
-  plugins: [nextCookies()],
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => ({ data: { ...user, role: isAdminEmail(user.email) ? "admin" : "user" } }),
+      },
+    },
+    session: {
+      create: {
+        after: async (session) => promoteListedAdmin(session.userId),
+      },
+    },
+  },
+  plugins: [
+    admin({ defaultRole: "user", adminRoles: ["admin"], bannedUserMessage: "This account has been suspended." }),
+    apiKey({
+      defaultPrefix: API_KEY_PREFIX,
+      requireName: true,
+      maximumNameLength: 64,
+      enableMetadata: true,
+      enableSessionForAPIKeys: false,
+      rateLimit: { enabled: false },
+    }),
+    nextCookies(),
+  ],
 });
 
 export type Session = typeof auth.$Infer.Session;

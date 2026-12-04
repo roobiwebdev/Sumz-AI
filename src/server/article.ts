@@ -5,21 +5,36 @@ import { Readability } from "@mozilla/readability";
 import { parseHTML } from "linkedom";
 
 /**
- * SOURCE OF TRUTH KEYWORDS: fetchArticle, article extraction, Readability, SSRF guard, readable text, page fetch
+ * SOURCE OF TRUTH KEYWORDS: fetchArticle, article extraction, Readability, SSRF guard, readable text, page fetch, safeFetch
  * WHAT:  Downloads a public web page and extracts its readable title and text.
  * WHY:   Users paste arbitrary links, so the fetch must refuse private/internal addresses (checked on every
  *        redirect hop), cap size and time, and hand the model only the article text, not menus and ads.
- * WHERE: src/server/summaries.ts.
+ * WHERE: src/server/summaries.ts; safeFetch is reused by feeds and webhooks.
  */
-const MAX_BYTES = 2_000_000;
+const DEFAULT_MAX_BYTES = 2_000_000;
 const MAX_REDIRECTS = 5;
-const TIMEOUT_MS = 15_000;
+const DEFAULT_TIMEOUT_MS = 15_000;
 const MIN_TEXT_LENGTH = 200;
 const USER_AGENT = "Mozilla/5.0 (compatible; SumzAI/1.0; +https://sumz.roobi.dev)";
 
+export type FetchFailureCode = "unsafe_url" | "fetch_failed" | "not_html" | "no_text";
+export type FetchFailure = { ok: false; code: FetchFailureCode; error: string };
+
 export type ArticleResult =
-  | { ok: true; title: string | null; text: string; finalUrl: string }
-  | { ok: false; error: string };
+  | { ok: true; title: string | null; text: string; finalUrl: string; fetchMs: number; extractMs: number }
+  | FetchFailure;
+
+export type SafeFetchOptions = {
+  accept: string;
+  maxBytes?: number;
+  timeoutMs?: number;
+  followRedirects?: boolean;
+  method?: "GET" | "POST";
+  headers?: Record<string, string>;
+  body?: string;
+};
+
+export type SafeFetchResult = { ok: true; response: Response; finalUrl: URL } | FetchFailure;
 
 function isPrivateIPv4(ip: string): boolean {
   const parts = ip.split(".").map(Number);
@@ -55,7 +70,13 @@ function isPrivateAddress(ip: string): boolean {
   );
 }
 
-async function isPublicUrl(url: URL): Promise<boolean> {
+/**
+ * SOURCE OF TRUTH KEYWORDS: isPublicUrl, assertPublicUrl, SSRF guard, private address, DNS check
+ * WHAT:  True only for http(s) URLs on ports 80/443 whose every DNS answer is a public address.
+ * WHY:   Every outbound fetch of a user-supplied URL (articles, feeds, webhooks) must pass this check.
+ * WHERE: safeFetch() below; webhook endpoint validation.
+ */
+export async function isPublicUrl(url: URL): Promise<boolean> {
   if (url.protocol !== "http:" && url.protocol !== "https:") return false;
   if (url.port && url.port !== "80" && url.port !== "443") return false;
   if (url.username || url.password) return false;
@@ -69,7 +90,7 @@ async function isPublicUrl(url: URL): Promise<boolean> {
   }
 }
 
-async function readCapped(response: Response): Promise<string | null> {
+export async function readCapped(response: Response, maxBytes = DEFAULT_MAX_BYTES): Promise<string | null> {
   if (!response.body) return null;
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -78,7 +99,7 @@ async function readCapped(response: Response): Promise<string | null> {
     const { done, value } = await reader.read();
     if (done) break;
     total += value.byteLength;
-    if (total > MAX_BYTES) {
+    if (total > maxBytes) {
       await reader.cancel();
       break;
     }
@@ -87,58 +108,86 @@ async function readCapped(response: Response): Promise<string | null> {
   return new TextDecoder().decode(Buffer.concat(chunks));
 }
 
-export async function fetchArticle(rawUrl: string): Promise<ArticleResult> {
-  const signal = AbortSignal.timeout(TIMEOUT_MS);
-  let current = new URL(rawUrl);
-  let response: Response | null = null;
-
+/**
+ * SOURCE OF TRUTH KEYWORDS: safeFetch, outbound fetch, SSRF-safe fetch, redirect check, fetch timeout
+ * WHAT:  Fetches a user-supplied URL with the address check on every redirect hop, a timeout and no cache.
+ * WHY:   One guarded fetch for articles, RSS feeds and webhook deliveries, so none of them can be pointed
+ *        at internal services. Webhooks pass followRedirects: false.
+ * WHERE: fetchArticle() below, src/server/imports (feeds), src/server/webhooks (deliveries).
+ */
+export async function safeFetch(rawUrl: string | URL, options: SafeFetchOptions): Promise<SafeFetchResult> {
+  const signal = AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  let current: URL;
   try {
-    // Follow redirects by hand so every hop gets the same address check.
-    for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    current = new URL(rawUrl);
+  } catch {
+    return { ok: false, code: "unsafe_url", error: "That isn't a valid link." };
+  }
+  const hops = options.followRedirects === false ? 0 : MAX_REDIRECTS;
+  try {
+    for (let hop = 0; hop <= hops; hop++) {
       if (!(await isPublicUrl(current))) {
-        return { ok: false, error: "That link points to a private or unsupported address." };
+        return { ok: false, code: "unsafe_url", error: "That link points to a private or unsupported address." };
       }
-      const res = await fetch(current, {
+      const response = await fetch(current, {
+        method: options.method ?? "GET",
         redirect: "manual",
         signal,
         cache: "no-store",
-        headers: { "user-agent": USER_AGENT, accept: "text/html,application/xhtml+xml" },
+        body: options.body,
+        headers: { "user-agent": USER_AGENT, accept: options.accept, ...options.headers },
       });
-      const location = res.headers.get("location");
-      if (res.status >= 300 && res.status < 400 && location) {
-        current = new URL(location, current);
-        continue;
-      }
-      response = res;
-      break;
+      const location = response.headers.get("location");
+      const isRedirect = response.status >= 300 && response.status < 400 && location;
+      if (!isRedirect || options.followRedirects === false) return { ok: true, response, finalUrl: current };
+      current = new URL(location, current);
     }
   } catch {
-    return { ok: false, error: "That page took too long to load or couldn't be reached." };
+    return { ok: false, code: "fetch_failed", error: "That page took too long to load or couldn't be reached." };
   }
+  return { ok: false, code: "fetch_failed", error: "That link redirects too many times." };
+}
 
-  if (!response) return { ok: false, error: "That link redirects too many times." };
+export async function fetchArticle(rawUrl: string): Promise<ArticleResult> {
+  const fetchStarted = performance.now();
+  const fetched = await safeFetch(rawUrl, { accept: "text/html,application/xhtml+xml" });
+  if (!fetched.ok) return fetched;
+  const { response, finalUrl } = fetched;
+
   if (!response.ok) {
-    return { ok: false, error: `That page returned an error (${response.status}). It may be private or paywalled.` };
+    return { ok: false, code: "fetch_failed", error: `That page returned an error (${response.status}). It may be private or paywalled.` };
   }
   const type = response.headers.get("content-type") ?? "";
   if (!type.includes("html")) {
-    return { ok: false, error: "That link isn't a web page. Paste a link to an article." };
+    return { ok: false, code: "not_html", error: "That link isn't a web page. Paste a link to an article." };
   }
 
   let html: string | null;
   try {
     html = await readCapped(response);
   } catch {
-    return { ok: false, error: "That page took too long to load or couldn't be reached." };
+    return { ok: false, code: "fetch_failed", error: "That page took too long to load or couldn't be reached." };
   }
-  if (!html) return { ok: false, error: "That page was empty." };
+  if (!html) return { ok: false, code: "no_text", error: "That page was empty." };
+  const fetchMs = Math.round(performance.now() - fetchStarted);
 
+  const extractStarted = performance.now();
+  const extracted = extractReadableText(html);
+  const extractMs = Math.round(performance.now() - extractStarted);
+  if (!extracted) {
+    return {
+      ok: false,
+      code: "no_text",
+      error: "We couldn't find article text on that page. It may need a login or load its text with JavaScript.",
+    };
+  }
+  return { ok: true, ...extracted, finalUrl: finalUrl.toString(), fetchMs, extractMs };
+}
+
+function extractReadableText(html: string): { title: string | null; text: string } | null {
   const { document } = parseHTML(html);
   const parsed = new Readability(document).parse();
   const text = parsed?.textContent?.replace(/\s+/g, " ").trim() ?? "";
-  if (text.length < MIN_TEXT_LENGTH) {
-    return { ok: false, error: "We couldn't find article text on that page. It may need a login or load its text with JavaScript." };
-  }
-  const title = parsed?.title?.trim() || null;
-  return { ok: true, title, text, finalUrl: current.toString() };
+  if (text.length < MIN_TEXT_LENGTH) return null;
+  return { title: parsed?.title?.trim() || null, text };
 }

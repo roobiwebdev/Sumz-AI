@@ -6,7 +6,7 @@ export function proxy(request: NextRequest) {
   const signedIn = Boolean(getSessionCookie(request));
   const { pathname } = request.nextUrl;
 
-  if (pathname.startsWith("/app") && !signedIn) {
+  if ((pathname.startsWith("/app") || pathname.startsWith("/admin")) && !signedIn) {
     const url = new URL("/sign-in", request.url);
     url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
@@ -15,5 +15,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/app/:path*"],
+  matcher: ["/app/:path*", "/admin/:path*"],
 };

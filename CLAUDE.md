@@ -40,8 +40,10 @@ src/app/page.tsx            Landing page (server component; passes signedIn to c
 src/app/(auth)/*            sign-in, sign-up, forgot-password, reset-password, check-email
 src/app/app/*               Signed-in product: page.tsx (data), actions.ts (server actions), layout.tsx (guard + header)
 src/app/api/auth/[...all]   Better Auth HTTP handler
-src/proxy.ts                Next 16 proxy (never create middleware.ts): cookie-only redirect of /app/* to /sign-in
-src/server/                 Server-only modules (env, auth, session, email, summaries)
+src/app/admin/*             Admin area (requireAdmin; 404 for everyone else)
+src/app/api/jobs/run        Background job worker (Vercel Cron every minute, Bearer CRON_SECRET)
+src/proxy.ts                Next 16 proxy (never create middleware.ts): cookie-only redirect of /app/* and /admin/* to /sign-in
+src/server/                 Server-only modules (env, auth, session, email, summaries, quota, telemetry, jobs, events)
 src/db/                     Drizzle client + schema; migrations in drizzle/
 src/components/ui|landing|auth|app   Shared primitives, then per-area components
 ```
@@ -52,7 +54,12 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 - **Security checkpoint:** `requireUser()` in `src/server/session.ts` verifies the session for every protected page and server action. `proxy.ts` is only a fast redirect, never the real check. Every query on user data filters by `userId`.
 - **Auth:** `src/server/auth.ts` — email + password (email verification required, reset via email, sessions revoked on reset), Google (enabled when both Google env vars are set), DB-backed rate limits with stricter rules on sign-in/sign-up/reset. `user.plan` (default `free`) is the hook for paid tiers. Client calls go through `authClient` in `src/lib/auth-client.ts`.
 - **Database driver:** Neon WebSocket `Pool` (`drizzle-orm/neon-serverless`), not the HTTP driver, because Better Auth's adapter runs multi-step writes in transactions (`transaction: true`).
-- **Summarizer:** `src/server/article.ts` fetches the page (blocks private/internal addresses on every redirect hop, 2 MB and 15 s caps) and extracts the text with Mozilla Readability + linkedom; `src/server/summaries.ts` summarizes it with OpenAI through the AI SDK (`OPENAI_MODEL`, default `gpt-5.4-mini`; key never reaches the browser), enforces `SUMMARY_DAILY_LIMIT` per user per UTC day by counting rows, and stores results in the `summary` table.
+- **Summarizer:** `src/server/article.ts` fetches the page (blocks private/internal addresses on every redirect hop, 2 MB and 15 s caps) and extracts the text with Mozilla Readability + linkedom; `src/server/summaries.ts` summarizes it with OpenAI through the AI SDK (`OPENAI_MODEL`, default `gpt-5.4-mini`; key never reaches the browser), and stores results in the `summary` table. `summarizeArticle({ userId, channel, url, apiKeyId?, source? })` is the **one** summarize path for web, API, extension and import; failures carry a stable `code`.
+- **Usage ledger (`usage_event`):** every summarize/chat/embed/API/webhook operation writes one row with tokens, cost (`src/server/pricing.ts`) and stage timings. Daily caps (`src/server/quota.ts`) count this ledger, not summary rows, and `reserveQuota()` inserts a pending row under a per-user advisory lock, so deletes never refund quota and parallel requests can't overshoot. Never store article or chat text in the ledger.
+- **Background jobs:** Postgres outbox in the `job` table. `enqueue(kind, payload, { executor: tx })` inside the same transaction as the data; handlers are registered with `registerHandler(kind, zodSchema, fn)` and imported in `src/server/jobs/handlers.ts`; kinds live in `src/server/jobs/kinds.ts`. The worker claims with `FOR UPDATE SKIP LOCKED` + a lease and retries with exponential backoff; throw `PermanentJobError` when retrying can't help. `kickWorker()` starts a short run after the response.
+- **Events:** `emitEvent(tx, { type, userId, data })` (`src/server/events.ts`) enqueues an `event.dispatch` job; event names live in `src/lib/events.ts`.
+- **Auth plugins:** API keys (`@better-auth/api-key`, prefix `sumz_live_`) resolved by `requireApiUser(request)` in `src/server/api-auth.ts`; admin plugin (role, ban). Emails in `ADMIN_EMAILS` get the admin role on sign-up and sign-in. The Better Auth CLI is deprecated: keep `src/db/schema/auth.ts` in step with plugins by hand.
+- **Rate limits:** `hitRateLimit(key, limit, windowSeconds)` in `src/server/rate-limit.ts` (Postgres fixed window).
 
 ### Single sources of truth (grep these first)
 
@@ -60,10 +67,21 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 | -------------------------------- | ----------------------------------------------------------- |
 | Env vars + integration flags     | `src/server/env.ts` (template: `.env.example`)              |
 | Auth config, providers, limits   | `src/server/auth.ts`                                        |
-| Session check for pages/actions  | `src/server/session.ts` (`getSession`, `requireUser`)       |
+| Session check for pages/actions  | `src/server/session.ts` (`getSession`, `requireUser`, `requireUserApi`, `requireAdmin`) |
+| API key → user                   | `src/server/api-auth.ts` (`requireApiUser`)                 |
+| Daily caps + quota reservation   | `src/server/quota.ts` (`usageToday`, `reserveQuota`)        |
+| Usage ledger writes, timings     | `src/server/telemetry.ts` (`recordUsage`, `finishUsage`, `startTimer`) |
+| Model prices                     | `src/server/pricing.ts` (`costMicros`)                      |
+| OpenAI models + AI error mapping | `src/server/ai.ts` (`chatModel`, `embeddingModel`, `aiFailure`) |
+| Background jobs                  | `src/server/jobs/*` (`enqueue`, `registerHandler`, `runJobs`, `JOB_KINDS`) |
+| Domain events / webhook names    | `src/server/events.ts` (`emitEvent`), `src/lib/events.ts` (`WEBHOOK_EVENTS`) |
+| Rate limiting                    | `src/server/rate-limit.ts` (`hitRateLimit`)                 |
+| Shared input schemas (URLs)      | `src/lib/validation.ts` (`httpUrl`)                         |
+| Labelled summary sentences       | `src/lib/summary-sections.ts` (`splitSummary`)              |
+| App sections nav + page frame    | `src/components/app/app-nav.tsx`, `src/components/app/app-shell.tsx` |
 | Tables and row types             | `src/db/schema/*` (`typeof table.$inferSelect`)             |
 | Summaries: call, cap, store      | `src/server/summaries.ts`                                   |
-| Safe page fetch + text extraction| `src/server/article.ts` (`fetchArticle`)                    |
+| Safe page fetch + text extraction| `src/server/article.ts` (`safeFetch`, `fetchArticle`, `isPublicUrl`) |
 | Transactional email              | `src/server/email.ts` (`sendActionEmail`, `escapeHtml`)     |
 | Brand colors, fonts, gradients   | `src/app/globals.css` (`@theme` tokens + brand utilities)   |
 | Buttons, inputs, logo, typewriter| `src/components/ui/*`                                       |

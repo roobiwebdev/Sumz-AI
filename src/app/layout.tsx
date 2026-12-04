@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Providers } from "@/components/providers";
+import { serverEnv } from "@/server/env";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("http://localhost:3000"),
+  metadataBase: new URL(serverEnv.BETTER_AUTH_URL),
   title: { default: "Sumz AI: the gist of any article in seconds", template: "%s · Sumz AI" },
   description:
     "Paste a link, get a clear three-sentence summary. Sumz AI reads long articles for you and keeps every summary in one place.",
