@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { after } from "next/server";
 import { db, schema } from "@/db";
 import type { UsageChannel, UsageOp } from "@/db/schema";
+import { hostnameOf } from "@/lib/url";
 import { costMicros } from "./pricing";
 
 /**
@@ -86,9 +87,5 @@ export function startTimer() {
 }
 
 export function domainOf(url: string): string | null {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return null;
-  }
+  return hostnameOf(url);
 }
