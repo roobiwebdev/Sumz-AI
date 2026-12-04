@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdminNav } from "@/components/admin/admin-nav";
 import { AppShell } from "@/components/app/app-shell";
 import { requireAdmin } from "@/server/session";
 
@@ -8,6 +9,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const user = await requireAdmin();
   return (
     <AppShell user={user} showAdmin wide>
+      <AdminNav />
       {children}
     </AppShell>
   );

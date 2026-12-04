@@ -15,6 +15,13 @@
       "when": 1796361910804,
       "tag": "0001_platform_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796362595717,
+      "tag": "0002_unknown_prowler",
+      "breakpoints": true
     }
   ]
 }

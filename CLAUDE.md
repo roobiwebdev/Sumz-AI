@@ -40,8 +40,9 @@ src/app/page.tsx            Landing page (server component; passes signedIn to c
 src/app/(auth)/*            sign-in, sign-up, forgot-password, reset-password, check-email
 src/app/app/*               Signed-in product: page.tsx (data), actions.ts (server actions), layout.tsx (guard + header)
 src/app/api/auth/[...all]   Better Auth HTTP handler
-src/app/admin/*             Admin area (requireAdmin; 404 for everyone else)
+src/app/admin/*             Admin area (requireAdmin; 404 for everyone else): overview dashboard, users, audit log
 src/app/api/jobs/run        Background job worker (Vercel Cron every minute, Bearer CRON_SECRET)
+src/app/api/cron/daily      Daily maintenance (Vercel Cron 06:00 UTC, Bearer CRON_SECRET): retention + spend alert
 src/proxy.ts                Next 16 proxy (never create middleware.ts): cookie-only redirect of /app/* and /admin/* to /sign-in
 src/server/                 Server-only modules (env, auth, session, email, summaries, quota, telemetry, jobs, events)
 src/db/                     Drizzle client + schema; migrations in drizzle/
@@ -60,6 +61,7 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 - **Events:** `emitEvent(tx, { type, userId, data })` (`src/server/events.ts`) enqueues an `event.dispatch` job; event names live in `src/lib/events.ts`.
 - **Auth plugins:** API keys (`@better-auth/api-key`, prefix `sumz_live_`) resolved by `requireApiUser(request)` in `src/server/api-auth.ts`; admin plugin (role, ban). Emails in `ADMIN_EMAILS` get the admin role on sign-up and sign-in. The Better Auth CLI is deprecated: keep `src/db/schema/auth.ts` in step with plugins by hand.
 - **Rate limits:** `hitRateLimit(key, limit, windowSeconds)` in `src/server/rate-limit.ts` (Postgres fixed window).
+- **Admin + observability:** `/admin` reads only the `usage_event` ledger, `job`, `user`, `summary` and `apikey` tables (no other feature's tables), so it works on any branch. Queries live in `src/server/admin/metrics.ts` (raw SQL with `percentile_cont`, `date_bin` + `generate_series` for gap-free buckets, rows validated with Zod via `queryRows`); `?range=24h|7d|30d` is parsed by `parseAdminRange`. Charts are hand-rolled SVG in `src/components/admin/charts/` (0..100 viewBox stretched with `preserveAspectRatio="none"`, HTML axis text, hidden data table for screen readers); no chart library. Bans go through `banUserAsAdmin` / `unbanUserAsAdmin` (`src/server/admin/users.ts`), which call Better Auth's `banUser` / `unbanUser` (sessions are deleted) and write `admin_audit`. Admins and yourself can't be banned. The daily cron deletes ledger rows > 90 days and done/canceled jobs > 7 days in 5,000-row batches, prunes rate-limit buckets > 1 day, emails `ADMIN_EMAILS` when yesterday's spend > `ALERT_DAILY_SPEND_USD`, and records a `maintenance.daily` audit row with a null actor (= system). Demo data for a dev branch: `scripts/seed-usage.sql`.
 
 ### Single sources of truth (grep these first)
 
@@ -88,6 +90,13 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 | Hero film timing (beats, cursor, captions, sound cues) | `src/components/landing/film/script.ts` |
 | Shared rAF loop + visible-only clocks | `src/components/landing/film/frame.ts` (`onFrame`, `whileVisible`, `useLoop`) |
 | Safe post-login redirects        | `src/lib/safe-redirect.ts`                                  |
+| Admin dashboard queries          | `src/server/admin/metrics.ts` (`getDashboard`, `metricsWindow`), `src/server/admin/sql.ts` (`queryRows`) |
+| Admin user list, detail, bans    | `src/server/admin/users.ts` (`listAdminUsers`, `banUserAsAdmin`), `moderation-rules.ts` |
+| Admin audit log                  | `src/server/admin/audit.ts` (`recordAudit`), `src/db/schema/admin-audit.ts` (`ADMIN_AUDIT_ACTIONS`) |
+| Daily cron (retention, spend alert) | `src/server/admin/maintenance.ts` (`runDailyMaintenance`); auth `src/server/cron-auth.ts` (`isCronRequest`) |
+| Dashboard ranges + number formats | `src/lib/admin-range.ts` (`RANGE_SPECS`), `src/lib/metric-format.ts` (`formatMetric`) |
+| SVG charts (line, stacked, donut, bars, sparkline) | `src/components/admin/charts/*` (`CHART_TONES`, `scale.ts`) |
+| Operator notice emails           | `src/server/email.ts` (`sendNoticeEmail`)                   |
 
 ## 3. TypeScript
 
