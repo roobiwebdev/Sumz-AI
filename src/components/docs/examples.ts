@@ -183,3 +183,10 @@ app.post("/webhooks/sumz", express.raw({ type: "application/json" }), (req, res)
 });
 
 app.listen(3000);`;
+
+export const SAMPLE_SIGNATURE_HEADERS = `POST /webhooks/sumz HTTP/1.1
+Content-Type: application/json
+User-Agent: Sumz-Webhooks/1.0
+Sumz-Event-Id: ${SAMPLE_EVENT.id}
+Sumz-Event-Type: ${SAMPLE_EVENT.type}
+Sumz-Signature: t=1796376612,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd`;

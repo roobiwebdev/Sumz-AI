@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 import { CodeTabs } from "./code";
 import { apiExamples, SAMPLE_ERROR } from "./examples";
 import { C, Callout, DocSection } from "./prose";
@@ -18,14 +19,15 @@ const ERROR_ROWS: { status: string; type: string; codes: string; meaning: string
 
 /**
  * SOURCE OF TRUTH KEYWORDS: ApiGuides, docs introduction, authentication docs, errors table, rate limits docs, idempotency docs, pagination docs
- * WHAT:  The conceptual half of /docs/api: quickstart, auth, errors, rate limits, idempotency and pagination.
+ * WHAT:  The conceptual half of /docs/api: quickstart, auth, errors, rate limits, idempotency and pagination,
+ *        each with its sample in the sticky code column.
  * WHERE: src/app/docs/api/page.tsx.
  */
 export function ApiGuides({ baseUrl, ratePerMinute, dailyLimit }: { baseUrl: string; ratePerMinute: number; dailyLimit: number }) {
   const examples = apiExamples(baseUrl);
   return (
     <>
-      <DocSection id="introduction" eyebrow="Sumz AI API" title="Introduction">
+      <DocSection id="introduction" eyebrow="Getting started" title="Introduction" aside={<CodeTabs samples={examples.quickstart} title="Quickstart" />}>
         <p>
           The Sumz API turns any article link into a three-sentence summary, the same one you get in the app, and lets you read and delete
           your library from your own code. It is a JSON-over-HTTPS REST API with predictable resource URLs, standard status codes and
@@ -34,10 +36,14 @@ export function ApiGuides({ baseUrl, ratePerMinute, dailyLimit }: { baseUrl: str
         <p>
           Base URL: <C>{`${baseUrl}/api/v1`}</C>. Every summary made through the API also appears in your library and fires your webhooks.
         </p>
-        <CodeTabs samples={examples.quickstart} title="Quickstart" />
       </DocSection>
 
-      <DocSection id="authentication" eyebrow="Basics" title="Authentication">
+      <DocSection
+        id="authentication"
+        eyebrow="Basics"
+        title="Authentication"
+        aside={<CodeTabs samples={[{ label: "Header", language: "http", code: "Authorization: Bearer sumz_live_xxxxxxxxxxxxxxxxxxxxxxxx" }]} title="Request header" />}
+      >
         <p>
           Authenticate with an API key in the <C>Authorization</C> header. Create and revoke keys on the{" "}
           <Link href="/app/developers" className="text-brand underline-offset-4 hover:underline">
@@ -45,44 +51,32 @@ export function ApiGuides({ baseUrl, ratePerMinute, dailyLimit }: { baseUrl: str
           </Link>{" "}
           page. Keys start with <C>sumz_live_</C> and are shown once, when you create them.
         </p>
-        <CodeTabs samples={[{ label: "Header", language: "http", code: "Authorization: Bearer sumz_live_xxxxxxxxxxxxxxxxxxxxxxxx" }]} title="Header" />
-        <Callout>
-          Keys act as your account. Keep them on your server, never in browser or mobile code, and revoke any key that leaks.
-        </Callout>
+        <Callout>Keys act as your account. Keep them on your server, never in browser or mobile code, and revoke any key that leaks.</Callout>
       </DocSection>
 
-      <DocSection id="errors" eyebrow="Basics" title="Errors">
+      <DocSection
+        id="errors"
+        eyebrow="Basics"
+        title="Errors"
+        aside={<CodeTabs samples={[{ label: "Error", language: "json", code: JSON.stringify(SAMPLE_ERROR, null, 2) }]} title="Error · 422" />}
+        footer={<ErrorTable />}
+      >
         <p>
           Successful calls return <C>2xx</C>. Anything else returns the same JSON shape, so you can branch on <C>type</C> and <C>code</C>{" "}
-          rather than parsing messages. Every response, success or failure, carries an <C>X-Request-Id</C> header that matches{" "}
-          <C>error.request_id</C>.
+          rather than parsing messages.
         </p>
-        <CodeTabs samples={[{ label: "Error", language: "json", code: JSON.stringify(SAMPLE_ERROR, null, 2) }]} title="Error · 422" />
-        <div className="scrollbar-brand overflow-x-auto rounded-2xl border border-border">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-surface text-xs text-subtle uppercase">
-              <tr>
-                <th scope="col" className="px-4 py-2.5 font-semibold">Status</th>
-                <th scope="col" className="px-4 py-2.5 font-semibold">Type</th>
-                <th scope="col" className="px-4 py-2.5 font-semibold">Codes</th>
-                <th scope="col" className="px-4 py-2.5 font-semibold">Meaning</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {ERROR_ROWS.map((row) => (
-                <tr key={`${row.status}-${row.codes}`} className="align-top">
-                  <td className="px-4 py-2.5 font-mono text-foreground">{row.status}</td>
-                  <td className="px-4 py-2.5 font-mono text-xs">{row.type}</td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-foreground/90">{row.codes}</td>
-                  <td className="px-4 py-2.5">{row.meaning}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <p>
+          Every response, success or failure, carries an <C>X-Request-Id</C> header that matches <C>error.request_id</C>. Quote it when you
+          contact us.
+        </p>
       </DocSection>
 
-      <DocSection id="rate-limits" eyebrow="Basics" title="Rate limits and quota">
+      <DocSection
+        id="rate-limits"
+        eyebrow="Basics"
+        title="Rate limits and quota"
+        aside={<CodeTabs samples={[{ label: "429", language: "http", code: rateLimitedResponse(ratePerMinute) }]} title="Response · 429" />}
+      >
         <p>
           Each API key may make <strong>{ratePerMinute} requests per minute</strong>. Every authenticated response tells you where you stand:
         </p>
@@ -105,7 +99,12 @@ export function ApiGuides({ baseUrl, ratePerMinute, dailyLimit }: { baseUrl: str
         </p>
       </DocSection>
 
-      <DocSection id="idempotency" eyebrow="Basics" title="Idempotent requests">
+      <DocSection
+        id="idempotency"
+        eyebrow="Basics"
+        title="Idempotent requests"
+        aside={<CodeTabs samples={[{ label: "Headers", language: "http", code: IDEMPOTENCY_HEADERS }]} title="Request and replay headers" />}
+      >
         <p>
           Networks fail. To retry <C>POST /v1/summaries</C> safely, send an <C>Idempotency-Key</C> header with a unique value (a UUID works
           well). For 24 hours, any retry with the same key returns the first response, status and body, with{" "}
@@ -132,5 +131,51 @@ export function ApiGuides({ baseUrl, ratePerMinute, dailyLimit }: { baseUrl: str
         </p>
       </DocSection>
     </>
+  );
+}
+
+const IDEMPOTENCY_HEADERS = `# First request
+Idempotency-Key: 6f1c2a52-4b8e-4f0e-9d63-0c1f5b2a7e10
+
+# Any retry within 24 hours gets the stored response
+Idempotent-Replayed: true`;
+
+function rateLimitedResponse(ratePerMinute: number): string {
+  return `HTTP/1.1 429 Too Many Requests
+Retry-After: 12
+X-RateLimit-Limit: ${ratePerMinute}
+X-RateLimit-Remaining: 0
+X-RateLimit-Reset: 1796376660`;
+}
+
+function ErrorTable() {
+  return (
+    <div className="scrollbar-brand overflow-x-auto rounded-2xl card-surface">
+      <table className="w-full min-w-[680px] text-left text-sm">
+        <caption className="sr-only">Error status codes, types and codes</caption>
+        <thead className="border-b border-border font-mono text-[11px] tracking-wider text-subtle uppercase">
+          <tr>
+            <th scope="col" className="px-4 py-3 font-medium">Status</th>
+            <th scope="col" className="px-4 py-3 font-medium">Type</th>
+            <th scope="col" className="px-4 py-3 font-medium">Codes</th>
+            <th scope="col" className="px-4 py-3 font-medium">Meaning</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {ERROR_ROWS.map((row) => (
+            <tr key={`${row.status}-${row.codes}`} className="align-top transition-colors hover:bg-surface-raised/60">
+              <td className="px-4 py-3">
+                <Badge tone={row.status.startsWith("5") ? "danger" : "brand"} className="font-mono">
+                  {row.status}
+                </Badge>
+              </td>
+              <td className="px-4 py-3 font-mono text-xs text-muted">{row.type}</td>
+              <td className="px-4 py-3 font-mono text-xs text-foreground">{row.codes}</td>
+              <td className="px-4 py-3 text-muted">{row.meaning}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
