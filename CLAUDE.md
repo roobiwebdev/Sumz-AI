@@ -136,7 +136,7 @@ Request flow: **UI → server action (`src/app/app/actions.ts`) → `requireUser
 | Admin audit log                  | `src/server/admin/audit.ts` (`recordAudit`), `src/db/schema/admin-audit.ts` (`ADMIN_AUDIT_ACTIONS`) |
 | Daily cron (retention, spend alert) | `src/server/admin/maintenance.ts` (`runDailyMaintenance`); auth `src/server/cron-auth.ts` (`isCronRequest`) |
 | Dashboard ranges + number formats | `src/lib/admin-range.ts` (`RANGE_SPECS`), `src/lib/metric-format.ts` (`formatMetric`) |
-| SVG charts (line, stacked, donut, bars, sparkline) | `src/components/admin/charts/*` (`CHART_TONES`, `scale.ts`) |
+| SVG charts (area vs previous period, stacked bars, bubbles, bar list) | `src/components/admin/charts/*` (`AreaChart`, `BubbleBreakdown`, `CHART_TONES`, `scale.ts`); segmented control `src/components/admin/segmented-styles.ts` |
 | Operator notice emails           | `src/server/email.ts` (`sendNoticeEmail`)                   |
 | Public API wrapper, errors, request ids | `src/server/api/with-api-key.ts` (`withApiKey`), `src/server/api/errors.ts` (`ApiError`) |
 | Public API schemas + OpenAPI     | `src/server/api/schemas.ts` (`apiRegistry`), `src/server/api/openapi.ts` |

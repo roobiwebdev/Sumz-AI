@@ -29,5 +29,5 @@ export const CHART_TONES: Record<ChartTone, ToneClasses> = {
   },
   success: { stroke: "stroke-success", fill: "fill-success", area: "fill-success/15", swatch: "bg-success", text: "text-success" },
   danger: { stroke: "stroke-danger", fill: "fill-danger", area: "fill-danger/10", swatch: "bg-danger", text: "text-danger" },
-  muted: { stroke: "stroke-subtle", fill: "fill-subtle", area: "fill-subtle/15", swatch: "bg-subtle", text: "text-subtle" },
+  muted: { stroke: "stroke-subtle", fill: "fill-subtle", area: "fill-subtle/15", swatch: "bg-subtle", text: "text-muted" },
 };

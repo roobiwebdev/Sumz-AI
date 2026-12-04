@@ -75,12 +75,22 @@ function ModerationForm({ target, titleId, onDone }: { target: Target; titleId: 
   }
 
   return (
-    <form action={submit} className="space-y-5 p-6">
+    <form action={submit} className="space-y-5 p-6 sm:p-7">
       <div>
-        <h2 id={titleId} className="font-display text-xl font-bold">
+        <span
+          aria-hidden
+          className={
+            target.banned
+              ? "mb-4 inline-flex size-11 items-center justify-center rounded-2xl border border-success/30 bg-success/10 text-success"
+              : "mb-4 inline-flex size-11 items-center justify-center rounded-2xl border border-danger/30 bg-danger/10 text-danger"
+          }
+        >
+          {target.banned ? <ShieldCheck className="size-5" /> : <Ban className="size-5" />}
+        </span>
+        <h2 id={titleId} className="font-display text-xl font-bold tracking-tight">
           {target.banned ? "Unban this user?" : "Ban this user?"}
         </h2>
-        <p className="mt-1.5 text-sm break-all text-muted">
+        <p className="mt-1.5 text-sm text-muted [overflow-wrap:anywhere]">
           {target.banned ? (
             <>
               <span className="text-foreground">{target.email}</span> will be able to sign in and use their API keys again.
@@ -105,7 +115,7 @@ function ModerationForm({ target, titleId, onDone }: { target: Target; titleId: 
           maxLength={500}
           rows={3}
           placeholder={target.banned ? "Why the ban is lifted" : "Shown in the audit log, e.g. abusive automated traffic"}
-          className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm placeholder:text-subtle focus:border-brand/70 focus:ring-4 focus:ring-brand/10 focus:outline-none"
+          className="w-full resize-none rounded-xl border border-border bg-surface-raised px-3.5 py-2.5 text-sm placeholder:text-muted focus:border-brand/70 focus:ring-4 focus:ring-brand/10 focus:outline-none"
         />
       </div>
       {target.banned ? null : (
@@ -115,7 +125,7 @@ function ModerationForm({ target, titleId, onDone }: { target: Target; titleId: 
             {BAN_DURATIONS.map((option) => (
               <label
                 key={option.value}
-                className="flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm has-[:checked]:border-brand/60 has-[:checked]:bg-brand/5"
+                className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface-raised px-3 py-2.5 text-sm transition-colors hover:border-border-strong has-[:checked]:border-brand/60 has-[:checked]:bg-brand/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40"
               >
                 <input
                   type="radio"

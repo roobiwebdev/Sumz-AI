@@ -3,52 +3,39 @@ import { formatBucket, formatMetric } from "@/lib/metric-format";
 import type { AdminDashboard } from "@/server/admin/metrics";
 import { LATENCY_STAGES } from "@/server/admin/metrics";
 import { BarList } from "./charts/bar-list";
-import { Donut } from "./charts/donut";
-import { LineChart } from "./charts/line-chart";
+import { BubbleBreakdown } from "./charts/bubble-breakdown";
 import { StackedBars } from "./charts/stacked-bars";
 import { CHANNEL_DISPLAY, OP_DISPLAY, STAGE_LABELS } from "./labels";
 import { Panel, PanelEmpty } from "./panel";
 
 type Props = Pick<AdminDashboard, "window" | "activity" | "spend" | "channels" | "latency">;
 
-function bucketLabels({ window, activity }: Pick<Props, "window" | "activity">): string[] {
+/**
+ * SOURCE OF TRUTH KEYWORDS: bucketLabels, bucketName, x axis labels, chart bucket width, per hour per day
+ * WHAT:  The x-axis label of every activity bucket, and the bucket width in words ("hour", "6 hours", "day").
+ * WHERE: Spend and activity panels, src/app/admin/page.tsx.
+ */
+export function bucketLabels({ window, activity }: Pick<Props, "window" | "activity">): string[] {
   return activity.map((point) => formatBucket(point.bucket, window.unit));
 }
 
-/**
- * SOURCE OF TRUTH KEYWORDS: ActivityPanel, summaries and errors over time, activity chart
- * WHAT:  Summaries and summarize errors per bucket as a line chart.
- * WHERE: src/app/admin/page.tsx.
- */
-export function ActivityPanel({ window, activity }: Pick<Props, "window" | "activity">) {
-  const bucket = window.bucketHours === 1 ? "hour" : window.unit === "day" ? "day" : `${window.bucketHours} hours`;
-  return (
-    <Panel title="Activity" description={`Summaries and failed summaries per ${bucket}`} className="lg:col-span-2">
-      <LineChart
-        title="Summaries and errors over time"
-        labels={bucketLabels({ window, activity })}
-        format="count"
-        series={[
-          { key: "summaries", label: "Summaries", tone: "brand", values: activity.map((point) => point.summaries) },
-          { key: "errors", label: "Errors", tone: "danger", values: activity.map((point) => point.errors) },
-        ]}
-      />
-    </Panel>
-  );
+export function bucketName(window: Props["window"]): string {
+  if (window.bucketHours === 1) return "hour";
+  return window.unit === "day" ? "day" : `${window.bucketHours} hours`;
 }
 
 /**
- * SOURCE OF TRUTH KEYWORDS: ChannelPanel, channel mix donut, web api extension import share
- * WHAT:  Successful summaries split by channel.
+ * SOURCE OF TRUTH KEYWORDS: ChannelPanel, channel mix bubbles, web api extension import share
+ * WHAT:  Successful summaries split by channel, as bubbles.
  * WHERE: src/app/admin/page.tsx.
  */
 export function ChannelPanel({ channels }: Pick<Props, "channels">) {
-  const slices = usageChannel.enumValues
-    .map((channel) => ({ key: channel, ...CHANNEL_DISPLAY[channel], value: channels.find((row) => row.channel === channel)?.count ?? 0 }))
-    .filter((slice) => slice.value > 0 || slice.key !== "system");
+  const items = usageChannel.enumValues
+    .map((channel) => ({ key: channel, label: CHANNEL_DISPLAY[channel].label, value: channels.find((row) => row.channel === channel)?.count ?? 0 }))
+    .filter((item) => item.value > 0);
   return (
     <Panel title="Channel mix" description="Where successful summaries came from">
-      <Donut title="Summaries by channel" slices={slices} format="count" centerLabel="summaries" />
+      <BubbleBreakdown title="Summaries by channel" items={items} format="count" />
     </Panel>
   );
 }

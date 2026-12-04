@@ -3,66 +3,103 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
+const PAGE_WINDOW = 2;
+
+type PageTarget = { pathname: Route; query: Record<string, string> };
+
 /**
- * SOURCE OF TRUTH KEYWORDS: Pagination, page links, previous next, server-side paging, ?page=
- * WHAT:  Previous / next links and a "page x of y" readout that keep the other query params.
+ * SOURCE OF TRUTH KEYWORDS: Pagination, page links, numbered pages, previous next, server-side paging, ?page=
+ * WHAT:  "Showing x–y of z", then previous / numbered / next page links that keep the other query params.
  * WHY:   Paging is server-side through the URL, so it works without JS and is linkable.
  * WHERE: /admin/users, /admin/audit.
  */
 export function Pagination({
   pathname,
   page,
-  pageCount,
+  pageSize,
+  total,
   query,
 }: {
   pathname: Route;
   page: number;
-  pageCount: number;
+  pageSize: number;
+  total: number;
   query: Record<string, string>;
 }) {
-  if (pageCount <= 1) return null;
+  if (total === 0) return null;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const target = { pathname, query };
+  const first = (page - 1) * pageSize + 1;
+  const last = Math.min(total, page * pageSize);
   return (
-    <nav aria-label="Pagination" className="flex items-center justify-between gap-3 text-sm">
-      <PageLink pathname={pathname} query={query} page={page - 1} disabled={page <= 1} label="Previous">
-        <ChevronLeft className="size-4" aria-hidden /> Previous
-      </PageLink>
-      <span className="text-muted tabular-nums">
-        Page {page} of {pageCount}
-      </span>
-      <PageLink pathname={pathname} query={query} page={page + 1} disabled={page >= pageCount} label="Next">
-        Next <ChevronRight className="size-4" aria-hidden />
-      </PageLink>
+    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3 text-sm">
+      <p className="text-muted tabular-nums">
+        Showing <span className="text-foreground">{first}</span>–<span className="text-foreground">{last}</span> of{" "}
+        <span className="text-foreground">{total}</span>
+      </p>
+      {pageCount > 1 ? (
+        <ul className="flex items-center gap-1">
+          <li>
+            <PageLink target={target} page={page - 1} disabled={page <= 1} label="Previous page">
+              <ChevronLeft className="size-4" aria-hidden />
+            </PageLink>
+          </li>
+          {visiblePages(page, pageCount).map((number) => (
+            <li key={number}>
+              <PageLink target={target} page={number} current={number === page} label={`Page ${number}`}>
+                {number}
+              </PageLink>
+            </li>
+          ))}
+          <li>
+            <PageLink target={target} page={page + 1} disabled={page >= pageCount} label="Next page">
+              <ChevronRight className="size-4" aria-hidden />
+            </PageLink>
+          </li>
+        </ul>
+      ) : null}
     </nav>
   );
 }
 
+function visiblePages(page: number, pageCount: number): number[] {
+  const start = Math.max(1, Math.min(page - PAGE_WINDOW, pageCount - 2 * PAGE_WINDOW));
+  const end = Math.min(pageCount, start + 2 * PAGE_WINDOW);
+  return Array.from({ length: end - start + 1 }, (_, index) => start + index);
+}
+
 function PageLink({
-  pathname,
-  query,
+  target,
   page,
-  disabled,
   label,
+  disabled = false,
+  current = false,
   children,
 }: {
-  pathname: Route;
-  query: Record<string, string>;
+  target: PageTarget;
   page: number;
-  disabled: boolean;
   label: string;
+  disabled?: boolean;
+  current?: boolean;
   children: React.ReactNode;
 }) {
-  const style = "inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 font-medium";
+  const style = "inline-flex size-9 items-center justify-center rounded-xl border font-medium tabular-nums transition-colors";
   if (disabled) {
     return (
-      <span aria-disabled="true" aria-label={label} className={cn(style, "text-subtle opacity-50")}>
+      <span aria-disabled="true" aria-label={label} className={cn(style, "border-border text-muted opacity-50")}>
         {children}
       </span>
     );
   }
   return (
     <Link
-      href={{ pathname, query: { ...query, page: String(page) } }}
-      className={cn(style, "text-muted transition-colors hover:bg-surface-raised hover:text-foreground")}
+      href={{ pathname: target.pathname, query: { ...target.query, page: String(page) } }}
+      aria-label={label}
+      aria-current={current ? "page" : undefined}
+      className={cn(
+        style,
+        current ? "border-foreground bg-foreground text-background" : "border-border bg-surface text-muted hover:border-border-strong hover:text-foreground",
+      )}
     >
       {children}
     </Link>
