@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 /**
  * SOURCE OF TRUTH KEYWORDS: AuthCard, auth layout card, sign in card, FormAlert, OrDivider, GoogleButton
- * WHAT:  Shared building blocks for every auth screen.
+ * WHAT:  Shared building blocks for every auth screen: a frosted card over the horizon glow, alerts, divider.
  * WHERE: src/components/auth/*-form.tsx, src/app/(auth)/*.
  */
 export function AuthCard({ title, description, children, footer }: { title: string; description?: ReactNode; children: ReactNode; footer?: ReactNode }) {
@@ -16,10 +16,13 @@ export function AuthCard({ title, description, children, footer }: { title: stri
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       className="w-full max-w-[420px]"
     >
-      <div className="rounded-3xl border border-border bg-surface/85 p-7 shadow-2xl shadow-black/60 backdrop-blur-xl sm:p-8">
-        <h1 className="font-display text-2xl font-bold tracking-tight">{title}</h1>
-        {description ? <p className="mt-1.5 text-sm text-muted">{description}</p> : null}
-        <div className="mt-7">{children}</div>
+      <div className="glass relative overflow-hidden rounded-3xl p-7 sm:p-9">
+        <div aria-hidden className="pointer-events-none absolute -top-24 -left-24 size-64 rounded-full bg-brand/20 blur-3xl" />
+        <div className="relative">
+          <h1 className="font-display text-3xl font-bold tracking-tight">{title}</h1>
+          {description ? <p className="mt-2 text-sm text-muted">{description}</p> : null}
+          <div className="mt-7">{children}</div>
+        </div>
       </div>
       {footer ? <p className="mt-6 text-center text-sm text-muted">{footer}</p> : null}
     </motion.div>
@@ -43,7 +46,7 @@ export function FormAlert({ tone = "error", children }: { tone?: "error" | "succ
 
 export function OrDivider() {
   return (
-    <div className="my-6 flex items-center gap-3 text-xs text-subtle uppercase">
+    <div className="my-6 flex items-center gap-3 font-mono text-[11px] tracking-wider text-muted uppercase">
       <span className="h-px flex-1 bg-border" />
       or
       <span className="h-px flex-1 bg-border" />

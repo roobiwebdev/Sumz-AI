@@ -9,11 +9,11 @@ export default async function CheckEmailPage({ searchParams }: { searchParams: P
   const { email } = await searchParams;
   return (
     <AuthCard title="Check your email">
-      <div className="flex flex-col items-center text-center">
-        <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-brand/15">
-          <MailCheck className="size-7 text-brand" />
+      <div>
+        <span className="inline-flex size-12 items-center justify-center rounded-2xl border border-brand/25 bg-brand/10">
+          <MailCheck aria-hidden className="size-6 text-brand" />
         </span>
-        <p className="mt-5 text-muted">
+        <p className="mt-5 text-sm leading-relaxed text-muted">
           We sent a confirmation link to {email ? <span className="font-medium text-foreground">{email}</span> : "your inbox"}. Click it to
           activate your account. It may take a minute to arrive.
         </p>

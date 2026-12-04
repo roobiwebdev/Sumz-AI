@@ -4,9 +4,9 @@ import { cn } from "@/lib/cn";
 type Tone = "neutral" | "active" | "danger";
 
 const tones: Record<Tone, string> = {
-  neutral: "border-border text-subtle hover:border-border-strong hover:text-foreground",
+  neutral: "border-border bg-surface text-muted hover:border-border-strong hover:bg-surface-raised hover:text-foreground",
   active: "border-brand/50 bg-brand/10 text-brand hover:bg-brand/15",
-  danger: "border-border text-subtle hover:border-danger/50 hover:text-danger",
+  danger: "border-border bg-surface text-muted hover:border-danger/50 hover:bg-danger/10 hover:text-danger",
 };
 
 /**
@@ -22,7 +22,7 @@ export function IconButton({ label, tone = "neutral", className, ...props }: Com
       type="button"
       aria-label={label}
       title={label}
-      className={cn("inline-flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors", tones[tone], className)}
+      className={cn("inline-flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-50", tones[tone], className)}
       {...props}
     />
   );
