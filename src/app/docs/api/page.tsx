@@ -7,6 +7,7 @@ import { DocsNav, type DocsNavGroup } from "@/components/docs/docs-nav";
 import { ButtonLink } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Logo } from "@/components/ui/logo";
+import { CopyPromptButton } from "@/components/ui/copy-prompt-button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { MAX_PAGE_SIZE } from "@/server/api/schemas";
 import { serverEnv } from "@/server/env";
@@ -112,6 +113,10 @@ function DocsHero({ baseUrl }: { baseUrl: string }) {
       <p className="mt-4 max-w-2xl text-lg text-muted">
         Summarize any article from your own code, keep your library in sync and get signed webhooks when things change.
       </p>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <CopyPromptButton baseUrl={baseUrl} />
+        <p className="text-sm text-subtle">Paste it into Claude Code, Cursor, Lovable or any AI agent to integrate Sumz in minutes.</p>
+      </div>
       <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         <div className="min-w-0 rounded-2xl glow-card p-4 md:col-span-2 xl:col-span-1">
           <p className="font-mono text-[11px] tracking-wider text-subtle uppercase">Base URL</p>

@@ -6,10 +6,11 @@ import { DeveloperStats } from "@/components/developers/developer-stats";
 import { UsageChart } from "@/components/developers/usage-chart";
 import { WebhooksPanel } from "@/components/developers/webhooks-panel";
 import { buttonStyles, ButtonLink } from "@/components/ui/button";
+import { CopyPromptButton } from "@/components/ui/copy-prompt-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiUsageByKey, listApiKeys } from "@/server/developers";
-import { integrations } from "@/server/env";
+import { integrations, serverEnv } from "@/server/env";
 import { requireUser } from "@/server/session";
 import { listDeliveries, listEndpoints, MAX_ENDPOINTS_PER_USER } from "@/server/webhooks/endpoints";
 
@@ -38,6 +39,7 @@ export default async function DevelopersPage() {
             <ButtonLink href="/docs/api" variant="outline" size="sm">
               <BookOpen className="size-4" aria-hidden /> View API docs
             </ButtonLink>
+            <CopyPromptButton baseUrl={serverEnv.BETTER_AUTH_URL} />
           </>
         }
       />

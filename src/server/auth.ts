@@ -23,6 +23,24 @@ function isAdminEmail(email: string): boolean {
   return serverEnv.ADMIN_EMAILS.includes(email.toLowerCase());
 }
 
+async function signInMethods(userId: string): Promise<{ google: boolean; password: boolean }> {
+  const rows = await db.select({ providerId: schema.account.providerId }).from(schema.account).where(eq(schema.account.userId, userId));
+  return { google: rows.some((row) => row.providerId === "google"), password: rows.some((row) => row.providerId === "credential") };
+}
+
+async function sendExistingAccountEmail(user: { id: string; email: string; name: string }): Promise<void> {
+  const methods = await signInMethods(user.id);
+  const how = methods.google && !methods.password ? "You signed up with Google, so use “Continue with Google” to get in." : "Sign in with your email and password, or reset your password if you've forgotten it.";
+  await sendActionEmail({
+    to: user.email,
+    subject: "You already have a Sumz AI account",
+    heading: `Welcome back, ${user.name}`,
+    body: `Someone (hopefully you) just tried to create a new Sumz AI account with this email, but you already have one. ${how} If this wasn't you, you can ignore this email.`,
+    actionLabel: "Sign in to Sumz AI",
+    actionUrl: `${serverEnv.BETTER_AUTH_URL}/sign-in`,
+  });
+}
+
 async function promoteListedAdmin(userId: string): Promise<void> {
   const [row] = await db.select({ email: schema.user.email, role: schema.user.role }).from(schema.user).where(eq(schema.user.id, userId));
   if (row && row.role !== "admin" && isAdminEmail(row.email)) {
@@ -44,6 +62,7 @@ export const auth = betterAuth({
     requireEmailVerification: true,
     revokeSessionsOnPasswordReset: true,
     resetPasswordTokenExpiresIn: 60 * 30,
+    onExistingUserSignUp: async ({ user }) => sendExistingAccountEmail(user),
     sendResetPassword: async ({ user, url }) => {
       await sendActionEmail({
         to: user.email,
