@@ -1,0 +1,116 @@
+/*
+ * SOURCE OF TRUTH KEYWORDS: brand tokens, ember palette, theme, colors, fonts, gradients, glow-card, card-surface, shadow-ember
+ * WHAT:  The Sumz AI color and font tokens plus the brand gradient utilities, as Tailwind v4 @theme.
+ * WHY:   The web app and the browser extension must look identical, so both import this one file
+ *        instead of copying hex values.
+ * WHERE: src/app/globals.css, extension/assets/panel.css.
+ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Satoshi", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Ember palette: near-black warm base, one glowing orange accent */
+  --color-background: #070605;
+  --color-surface: #0f0e0d;
+  --color-surface-raised: #171513;
+  --color-surface-overlay: #1f1c19;
+  --color-border: #24211e;
+  --color-border-strong: #3a3531;
+  --color-foreground: #f5f2ee;
+  --color-muted: #a8a29e;
+  --color-subtle: #8a837c;
+
+  --color-brand: #ff7a3d;
+  --color-brand-strong: #ff5a1f;
+  --color-brand-soft: #ffb27a;
+  --color-accent: #ff9a5c;
+  --color-accent-soft: #ffc9a3;
+  --color-danger: #f87171;
+  --color-success: #4ade80;
+  --color-on-brand: #140a05;
+
+  --radius-card: 1.25rem;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-spin-slow: spin 1s linear infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+/*
+ * Light theme: the same token names with warm off-white values. html[data-theme] is set before paint by
+ * the inline script in src/app/layout.tsx (ThemeScript), so system/light/dark never flash.
+ */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-background: #faf8f5;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f4f1ed;
+  --color-surface-overlay: #ece7e1;
+  --color-border: #e9e4de;
+  --color-border-strong: #d6cfc7;
+  --color-foreground: #1a1714;
+  --color-muted: #5f5851;
+  --color-subtle: #6f6860;
+  --color-brand: #b43c0a;
+  --color-brand-strong: #e2470f;
+  --color-brand-soft: #ff8a4c;
+  --color-accent: #ea580c;
+  --color-accent-soft: #fdba74;
+  --color-danger: #dc2626;
+  --color-success: #15803d;
+  --color-on-brand: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@utility text-gradient-brand {
+  background-image: linear-gradient(90deg, var(--color-brand-strong), var(--color-brand), var(--color-brand-soft));
+  background-clip: text;
+  color: transparent;
+}
+
+@utility text-gradient-accent {
+  background-image: linear-gradient(90deg, var(--color-accent), var(--color-accent-soft));
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-brand-gradient {
+  background-image: linear-gradient(135deg, var(--color-brand), var(--color-brand-strong));
+}
+
+/* InsightX-style card: warm radial glow from the top-left corner and a 1px top highlight */
+@utility glow-card {
+  background-color: var(--color-surface);
+  background-image: radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--color-brand-strong) 26%, transparent), transparent 60%);
+  border: 1px solid var(--color-border);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-foreground) 6%, transparent);
+}
+
+/* Plain card surface used everywhere in the app */
+@utility card-surface {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-foreground) 4%, transparent);
+}
+
+/* Orange glow shadow for primary actions and focal elements */
+@utility shadow-ember {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-brand-strong) 55%, transparent),
+    0 10px 40px -10px color-mix(in oklab, var(--color-brand-strong) 75%, transparent);
+}
+
+@utility scrollbar-brand {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-brand-strong) transparent;
+}

@@ -1,0 +1,56 @@
+@import "tailwindcss";
+@import "../../src/styles/brand.css";
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("./fonts/satoshi-700.woff2") format("woff2");
+  font-weight: 700 900;
+  font-display: swap;
+}
+
+/* Latin subsets of the web app's Inter and Geist Mono (both OFL), so the panel sets type like the app. */
+@font-face {
+  font-family: "Inter";
+  src: url("./fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./fonts/geist-mono-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* brand.css reads the web app's next/font variables; the panel has no next/font, so name the bundled fonts. */
+:root {
+  --font-inter: "Inter";
+  --font-geist-mono: "Geist Mono";
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply min-h-dvh bg-background text-foreground antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+/* Chrome adds its own unlayered body { font-family: system-ui } to extension pages; this outranks it. */
+html body {
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

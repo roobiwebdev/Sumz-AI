@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@import "../styles/brand.css";
+
+/*
+ * SOURCE OF TRUTH KEYWORDS: globals.css, base styles, grid background, aurora, horizon, stars, beams, glass, film wallpaper
+ * WHAT:  Base element styles and the web-only brand utilities (they use /brand assets or page effects).
+ * WHY:   Tokens live in src/styles/brand.css so the extension shares them; this file adds what only the site needs.
+ * WHERE: src/app/layout.tsx.
+ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    /* Decorative glows must never create sideways scroll on phones */
+    overflow-x: clip;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-brand) 35%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+/* The original Sumz grid, faded at the edges */
+@utility bg-grid {
+  background-image: url("/brand/grid.svg");
+  background-size: 100px 100px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+/* Soft ember glow behind page headers (kept under the old name so every page picks it up) */
+@utility bg-aurora {
+  background-image:
+    radial-gradient(50% 60% at 50% 0%, color-mix(in oklab, var(--color-brand-strong) 70%, transparent), transparent 70%),
+    radial-gradient(30% 40% at 80% 20%, color-mix(in oklab, var(--color-brand) 45%, transparent), transparent 70%);
+  filter: blur(80px);
+}
+
+/* Darken-style planet horizon: a glowing orange rim over a black sphere */
+@utility horizon {
+  background:
+    radial-gradient(closest-side, var(--color-background) 97%, transparent 100%) 50% 0 / 100% 200% no-repeat,
+    radial-gradient(closest-side, color-mix(in oklab, var(--color-brand-strong) 90%, white 10%) 96%, transparent 100%) 50% -2px / 100% 200% no-repeat;
+  filter: drop-shadow(0 -18px 40px color-mix(in oklab, var(--color-brand-strong) 70%, transparent));
+}
+
+/* Faint star dust for dark hero backgrounds */
+@utility bg-stars {
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgb(255 255 255 / 0.55), transparent 60%),
+    radial-gradient(1px 1px at 72% 12%, rgb(255 255 255 / 0.4), transparent 60%),
+    radial-gradient(1px 1px at 38% 62%, rgb(255 255 255 / 0.35), transparent 60%),
+    radial-gradient(1.5px 1.5px at 88% 48%, rgb(255 255 255 / 0.45), transparent 60%),
+    radial-gradient(1px 1px at 22% 82%, rgb(255 255 255 / 0.3), transparent 60%),
+    radial-gradient(1px 1px at 58% 34%, rgb(255 255 255 / 0.3), transparent 60%),
+    radial-gradient(1px 1px at 94% 86%, rgb(255 255 255 / 0.35), transparent 60%),
+    radial-gradient(1.5px 1.5px at 6% 52%, rgb(255 255 255 / 0.3), transparent 60%);
+  background-size: 420px 420px;
+}
+
+/* Vertical light beams from the top of the hero (Darken) */
+@utility bg-beams {
+  background-image:
+    linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--color-brand) 8%, transparent) 42%, transparent 52%),
+    linear-gradient(80deg, transparent 50%, color-mix(in oklab, var(--color-foreground) 5%, transparent) 60%, transparent 70%);
+  mask-image: linear-gradient(to bottom, black, transparent 80%);
+}
+
+/* Frosted glass for overlays in the hero film and feature cards */
+@utility glass {
+  background: color-mix(in oklab, var(--color-surface) 48%, transparent);
+  backdrop-filter: blur(14px) saturate(190%);
+  -webkit-backdrop-filter: blur(14px) saturate(190%);
+  border: 1px solid color-mix(in oklab, var(--color-foreground) 10%, transparent);
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in oklab, var(--color-foreground) 22%, transparent),
+    0 24px 60px -12px color-mix(in oklab, var(--color-background) 80%, transparent);
+}
+
+/* The desktop wallpaper behind the hero film: brand glow over the black grid */
+@utility bg-film-wallpaper {
+  background-color: var(--color-background);
+  background-image:
+    radial-gradient(60% 70% at 85% 10%, color-mix(in oklab, var(--color-brand-strong) 45%, transparent), transparent 70%),
+    radial-gradient(55% 60% at 10% 95%, color-mix(in oklab, var(--color-brand) 30%, transparent), transparent 70%),
+    url("/brand/grid.svg");
+  background-size: auto, auto, 100px 100px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
