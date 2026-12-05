@@ -36,7 +36,7 @@ export default async function DevelopersPage() {
             <a href="/api/v1/openapi.json" className={buttonStyles("ghost", "sm")}>
               <FileJson className="size-4" aria-hidden /> OpenAPI
             </a>
-            <ButtonLink href="/docs/api" variant="outline" size="sm">
+            <ButtonLink href="/docs" variant="outline" size="sm">
               <BookOpen className="size-4" aria-hidden /> View API docs
             </ButtonLink>
             <CopyPromptButton baseUrl={serverEnv.BETTER_AUTH_URL} />

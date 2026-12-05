@@ -19,7 +19,7 @@ export const AUTO_DISABLE_AFTER_FAILURES = 20;
 const TIMEOUT_MS = 10_000;
 const MAX_RESPONSE_BYTES = 4096;
 const JOB_MAX_ATTEMPTS = 3;
-const USER_AGENT = "Sumz-Webhooks/1.0 (+https://sumz.roobi.dev/docs/api#webhooks)";
+const USER_AGENT = "Sumz-Webhooks/1.0 (+https://sumz.roobi.dev/docs/webhooks)";
 
 type Outcome = "succeeded" | "retry" | "failed";
 type Attempt = { outcome: Outcome; responseStatus: number | null; responseBody: string | null; error: string | null; durationMs: number };

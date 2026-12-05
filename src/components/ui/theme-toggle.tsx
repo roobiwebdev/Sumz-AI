@@ -3,7 +3,7 @@
 import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { cn } from "@/lib/cn";
-import { isThemePreference, THEME_STORAGE_KEY, type ThemePreference } from "@/lib/theme";
+import { applyResolvedTheme, isThemePreference, THEME_STORAGE_KEY, type ThemePreference } from "@/lib/theme";
 
 const OPTIONS: { value: ThemePreference; label: string; icon: LucideIcon }[] = [
   { value: "light", label: "Light", icon: Sun },
@@ -25,7 +25,7 @@ function readPreference(): ThemePreference {
 
 function applyPreference(preference: ThemePreference): void {
   const systemLight = window.matchMedia(SYSTEM_LIGHT_QUERY).matches;
-  document.documentElement.dataset.theme = preference === "system" ? (systemLight ? "light" : "dark") : preference;
+  applyResolvedTheme(preference === "system" ? (systemLight ? "light" : "dark") : preference);
 }
 
 function savePreference(preference: ThemePreference): void {
@@ -62,7 +62,7 @@ function useFollowSystem(preference: ThemePreference): void {
  * SOURCE OF TRUTH KEYWORDS: ThemeToggle, theme switch, light dark system, appearance control
  * WHAT:  A segmented Light / Dark / System switch that saves the choice and updates html[data-theme].
  * WHY:   One control for the landing nav, the app sidebar and the mobile drawer, all in sync.
- * WHERE: src/components/landing/nav.tsx, src/components/app/app-shell.tsx.
+ * WHERE: src/components/landing/nav.tsx, src/components/app/app-shell.tsx, the /docs header.
  */
 export function ThemeToggle({ className }: { className?: string }) {
   const preference = useThemePreference();

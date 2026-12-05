@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 
-export type CodeLanguage = "bash" | "js" | "json" | "http";
+export type CodeLanguage = "bash" | "js" | "json" | "http" | "python";
 
 const TOKEN = new RegExp(
   [
@@ -23,7 +23,7 @@ const TOKEN_CLASS: Record<string, string> = {
 
 function appliesTo(kind: string, text: string, language: CodeLanguage): boolean {
   if (kind === "flag") return language === "bash";
-  if (kind === "comment") return text.startsWith("#") ? language === "bash" || language === "http" : language === "js";
+  if (kind === "comment") return text.startsWith("#") ? language === "bash" || language === "http" || language === "python" : language === "js";
   return true;
 }
 

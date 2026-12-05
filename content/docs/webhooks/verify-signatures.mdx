@@ -1,0 +1,41 @@
+---
+title: Verify signatures
+description: Check the Sumz-Signature header on every request before you trust it.
+---
+
+Anyone can POST to a public URL, so check every request before you trust it. The signature is an HMAC-SHA256 keyed with your endpoint's `whsec_…` secret.
+
+<Steps>
+<Step>
+
+### Read the raw body
+
+Use the exact bytes you received. Parsing and re-serialising the JSON changes them and breaks the signature.
+
+</Step>
+<Step>
+
+### Split the header
+
+Take `t` and every `v1` from `Sumz-Signature`. During a [secret rotation](/docs/webhooks/rotating-secrets) there are two `v1` values, one per secret.
+
+</Step>
+<Step>
+
+### Compute the expected signature
+
+HMAC-SHA256 of `<t>.<raw body>` with your secret, hex encoded.
+
+</Step>
+<Step>
+
+### Compare and check the time
+
+Compare in constant time, accept if any `v1` matches, and reject timestamps older than five minutes to stop replays.
+
+</Step>
+</Steps>
+
+## Example receivers
+
+<Sample name="verify" />

@@ -2,9 +2,10 @@ import type { CodeSample } from "./code";
 
 /**
  * SOURCE OF TRUTH KEYWORDS: apiExamples, curl examples, fetch examples, sample responses, verifySumzSignature snippet
- * WHAT:  Every code sample and sample response shown on /docs/api, built from the deployment's base URL.
- * WHY:   Kept apart from layout so the samples can be checked against the real API in one place.
- * WHERE: src/components/docs/api-*.tsx.
+ * WHAT:  Every request sample shown in the docs, built from the deployment's base URL.
+ * WHY:   Kept apart from layout so the samples can be checked against the real API in one place. The /docs
+ *        API reference (as x-codeSamples), the docs guides and the landing Developers section all read them.
+ * WHERE: src/server/docs/api-reference.ts, src/components/docs/mdx/samples.ts, landing/sections/developers.tsx.
  */
 export function apiExamples(baseUrl: string) {
   const api = `${baseUrl}/api/v1`;
@@ -190,3 +191,57 @@ User-Agent: Sumz-Webhooks/1.0
 Sumz-Event-Id: ${SAMPLE_EVENT.id}
 Sumz-Event-Type: ${SAMPLE_EVENT.type}
 Sumz-Signature: t=1796376612,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd`;
+
+export const VERIFY_SNIPPET_PYTHON = `import hashlib
+import hmac
+import os
+import time
+
+from flask import Flask, abort, request
+
+TOLERANCE_SECONDS = 300
+
+
+def verify_sumz_signature(raw_body: bytes, header: str, secret: str) -> bool:
+    parts = [part.split("=", 1) for part in header.split(",") if "=" in part]
+    timestamps = [value for key, value in parts if key == "t"]
+    signatures = [value for key, value in parts if key == "v1"]
+    if not timestamps or not timestamps[0].isdigit():
+        return False
+    timestamp = int(timestamps[0])
+    if abs(time.time() - timestamp) > TOLERANCE_SECONDS:
+        return False
+    signed = f"{timestamp}.".encode() + raw_body
+    expected = hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()
+    return any(hmac.compare_digest(signature, expected) for signature in signatures)
+
+
+app = Flask(__name__)
+
+
+@app.post("/webhooks/sumz")
+def sumz_webhook():
+    # Use the raw body: re-serialising parsed JSON changes the bytes and breaks the signature.
+    raw_body = request.get_data()
+    header = request.headers.get("Sumz-Signature", "")
+    if not verify_sumz_signature(raw_body, header, os.environ["SUMZ_WEBHOOK_SECRET"]):
+        abort(400)
+    event = request.get_json()
+    # Deduplicate on event["id"]: retries deliver the same id.
+    return "", 200`;
+
+export const AUTH_HEADER = "Authorization: Bearer sumz_live_xxxxxxxxxxxxxxxxxxxxxxxx";
+
+export const IDEMPOTENCY_HEADERS = `# First request
+Idempotency-Key: 6f1c2a52-4b8e-4f0e-9d63-0c1f5b2a7e10
+
+# Any retry within 24 hours gets the stored response
+Idempotent-Replayed: true`;
+
+export function rateLimitedResponse(ratePerMinute: number): string {
+  return `HTTP/1.1 429 Too Many Requests
+Retry-After: 12
+X-RateLimit-Limit: ${ratePerMinute}
+X-RateLimit-Remaining: 0
+X-RateLimit-Reset: 1796376660`;
+}

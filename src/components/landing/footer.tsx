@@ -15,7 +15,7 @@ const COLUMNS = [
   {
     title: "Developers",
     links: [
-      { href: "/docs/api", label: "API docs" },
+      { href: "/docs", label: "API docs" },
       { href: "/api/v1/openapi.json", label: "OpenAPI spec" },
       { href: "/app/developers", label: "API keys" },
     ],

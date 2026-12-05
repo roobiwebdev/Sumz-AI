@@ -1,0 +1,30 @@
+---
+title: Use with AI agents
+description: Copy one prompt and let your AI coding tool build the Sumz integration.
+---
+
+Instead of reading these docs end to end, you can hand an AI coding tool a complete brief. The **Copy prompt** button copies a prompt that explains the whole API: authentication, endpoints, response shapes, errors, limits and webhooks, with steps tuned for the tool you pick.
+
+<AgentPrompt />
+
+## What the menu offers
+
+- **Copy prompt**: the main half of the button copies the prompt for the tool you selected last (or a generic prompt).
+- **Copy cURL command**: a ready-to-run request that creates a summary.
+- **Copy OpenAPI URL**: the link to the [OpenAPI 3.1 document](/api/v1/openapi.json), for code generators and Postman.
+- **Optimized for**: Claude Code, Codex, Cursor, Replit, Lovable, Bolt.new and v0. Picking a tool copies its prompt and remembers the choice in this browser, so the main button then reads "Copy for Cursor", for example.
+
+## What the prompt asks the agent to build
+
+- A server-side Sumz client module, so the API key never reaches the browser.
+- A form where a user pastes an article link and sees the title and the three labelled sentences.
+- Loading, empty and error states, including "daily limit reached" and "try again later".
+- Retries with an `Idempotency-Key`, and optionally pagination and a webhook receiver that verifies signatures.
+
+## Docs for agents
+
+These docs are also published as plain Markdown, which agents read more reliably than HTML:
+
+- [`/llms.txt`](/llms.txt): an index of every page.
+- [`/llms-full.txt`](/llms-full.txt): every page in one file.
+- Any page as Markdown: add `.md` to its URL, or use **Copy Markdown** and **Open in ChatGPT / Claude** at the top of each page.

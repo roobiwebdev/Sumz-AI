@@ -1,0 +1,67 @@
+/*
+ * SOURCE OF TRUTH KEYWORDS: docs.css, Fumadocs theme bridge, --color-fd tokens, Ember docs theme, docs typography
+ * WHAT:  The /docs stylesheet: Fumadocs UI + OpenAPI presets, with every --color-fd-* variable mapped to the
+ *        Ember tokens from src/styles/brand.css, and the docs fonts (Satoshi headings, Inter body, Geist Mono code).
+ * WHY:   Loaded only by src/app/docs/layout.tsx, so the rest of the app never pays for Fumadocs CSS. Preflight and
+ *        the app's utilities already come from globals.css; this file generates utilities only for Fumadocs and the
+ *        docs files (source(none) + @source). The tokens switch with html[data-theme], and Fumadocs' `.dark`
+ *        rules are overridden here, so both themes use one palette.
+ * WHERE: src/app/docs/layout.tsx.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "./";
+@source "../../components/docs";
+@source "../../../content";
+
+@import "../../styles/brand.css";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+@import "fumadocs-openapi/css/preset.css";
+
+:root,
+.dark {
+  --color-fd-background: var(--color-background);
+  --color-fd-foreground: var(--color-foreground);
+  --color-fd-muted: var(--color-surface-raised);
+  --color-fd-muted-foreground: var(--color-muted);
+  --color-fd-popover: var(--color-surface);
+  --color-fd-popover-foreground: var(--color-foreground);
+  --color-fd-card: var(--color-surface);
+  --color-fd-card-foreground: var(--color-foreground);
+  --color-fd-border: var(--color-border);
+  --color-fd-primary: var(--color-brand);
+  --color-fd-primary-foreground: var(--color-on-brand);
+  --color-fd-secondary: var(--color-surface-raised);
+  --color-fd-secondary-foreground: var(--color-foreground);
+  --color-fd-accent: var(--color-surface-overlay);
+  --color-fd-accent-foreground: var(--color-foreground);
+  --color-fd-ring: var(--color-brand);
+  --color-fd-overlay: color-mix(in oklab, var(--color-background) 60%, transparent);
+  --color-fd-error: var(--color-danger);
+  --color-fd-success: var(--color-success);
+  --color-fd-warning: var(--color-accent);
+  --color-fd-idea: var(--color-brand-soft);
+}
+
+/* Fumadocs tints its dark sidebar grey; keep it on the Ember surfaces */
+.dark #nd-sidebar {
+  --color-fd-muted: var(--color-surface-raised);
+  --color-fd-secondary: var(--color-surface-raised);
+  --color-fd-muted-foreground: var(--color-muted);
+}
+
+#nd-docs-layout {
+  font-family: var(--font-sans);
+}
+
+#nd-docs-layout :is(h1, h2, h3, h4) {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+#nd-docs-layout :is(code, kbd, pre) {
+  font-family: var(--font-mono);
+}

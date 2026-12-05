@@ -1,0 +1,33 @@
+---
+title: Introduction
+description: Summarize any article from your own code, keep your library in sync and get signed webhooks when things change.
+---
+
+The Sumz API turns any article link into a three-sentence summary, the same one you get in the app, and lets you read and delete your library from your own code. It is a JSON-over-HTTPS REST API with predictable resource URLs, standard status codes and Stripe-style errors.
+
+Base URL: <Fact name="apiBase" code />
+
+Every summary made through the API also appears in your library and fires your webhooks.
+
+<AgentPrompt />
+
+Paste the prompt into Claude Code, Cursor, Lovable or any AI agent to integrate Sumz in minutes. [Use with AI agents](/docs/ai-agents) explains each option.
+
+## Start here
+
+<Cards>
+  <Card title="Quickstart" href="/docs/quickstart" description="Create a key and make your first request." />
+  <Card title="Authentication" href="/docs/authentication" description="Bearer keys from the Developers page." />
+  <Card title="API reference" href="/docs/api-reference/create-summary" description="Every endpoint, with schemas and samples." />
+  <Card title="Webhooks" href="/docs/webhooks" description="Signed events pushed to your server." />
+</Cards>
+
+## What you can do
+
+- **Create a summary**: `POST /v1/summaries` with a link. It takes a few seconds and counts against your daily quota.
+- **Read your library**: list summaries newest first with cursor pagination, or fetch one by id.
+- **Delete a summary**: removes it everywhere and emits `summary.deleted`.
+- **Check your account**: `GET /v1/me` returns today's usage and your per-minute limit.
+- **Get webhooks**: `summary.created`, `summary.deleted` and `import.completed`, signed with HMAC-SHA256.
+
+The full contract is also published as an [OpenAPI 3.1 document](/api/v1/openapi.json), generated from the same schemas the API validates with.

@@ -17,7 +17,7 @@ const BUILD: NavGroup = {
   label: "Build",
   items: [
     { href: "/app/developers", label: "Developers", icon: Code2 },
-    { href: "/docs/api", label: "API docs", icon: FileCode2 },
+    { href: "/docs", label: "API docs", icon: FileCode2 },
     { href: "/extension", label: "Extension", icon: Puzzle },
   ],
 };

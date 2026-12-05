@@ -1,0 +1,14 @@
+---
+title: Retries and auto-disable
+description: How failed deliveries are retried, and when an endpoint is turned off.
+---
+
+A delivery succeeds on any `2xx`. A `4xx` other than `408` or `429` means you rejected the event, so we don't retry it.
+
+Timeouts, connection errors, redirects (we never follow them), `408`, `429` and `5xx` are retried up to <Fact name="maxAttempts" /> attempts in total, after 1 minute, 5 minutes, 30 minutes, 2, 5, 10 and 12 hours, then daily: about three days in all. Retries reuse the same event id, so deduplicate on `id`.
+
+<Callout type="warn" title="Auto-disable">
+  After <Fact name="disableAfter" /> failed attempts in a row we disable the endpoint and email you. Fix your receiver, enable the endpoint again and use **Resend** in the delivery log for anything you missed.
+</Callout>
+
+You can also send a <Fact name="testEventType" code /> event from an endpoint with **Send test** to check your receiver.

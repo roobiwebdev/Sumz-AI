@@ -1,0 +1,14 @@
+---
+title: Idempotency
+description: Retry POST /v1/summaries safely with an Idempotency-Key.
+---
+
+Networks fail. To retry `POST /v1/summaries` safely, send an `Idempotency-Key` header with a unique value (a UUID works well). For 24 hours, any retry with the same key returns the first response, status and body, with `Idempotent-Replayed: true`, and doesn't summarize or count against quota again.
+
+<Sample name="idempotency" />
+
+- Same key, different body: `422 idempotency_key_reused`.
+- Same key while the first request is still running: `409 idempotency_key_in_use`. Retry in a moment.
+- `429` and `5xx` responses are not stored, so a retry with the same key can still succeed.
+
+Keys are scoped to the API key that sent them and can be up to 255 characters.

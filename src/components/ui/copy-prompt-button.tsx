@@ -78,7 +78,7 @@ function useCloseOnOutside(open: boolean, root: React.RefObject<HTMLDivElement |
  *        copies its prompt and is remembered per browser; every button on the page stays in sync.
  * WHY:   Developers integrate Sumz by pasting one prompt into their AI coding tool instead of reading
  *        the docs end to end (the 21st.dev pattern).
- * WHERE: Landing developers section, /docs/api header, /app/developers header.
+ * WHERE: Landing developers section, /docs header, /app/developers header.
  */
 export function CopyPromptButton({ baseUrl, className }: { baseUrl: string; className?: string }) {
   const menu = buildMenu(baseUrl);

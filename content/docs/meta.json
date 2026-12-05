@@ -1,0 +1,4 @@
+{
+  "title": "Sumz API",
+  "pages": ["---Getting started---", "index", "quickstart", "authentication", "ai-agents", "---Build---", "guides", "api-reference", "webhooks"]
+}
