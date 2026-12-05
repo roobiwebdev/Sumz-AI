@@ -1,0 +1,18 @@
+---
+title: Webhooks overview
+description: Signed events pushed to your server as they happen, so you don't have to poll.
+---
+
+Webhooks push events to your server as they happen, so you don't have to poll. Add an endpoint on the [Developers](/app/developers) page, pick the events it should receive and copy its signing secret. Sumz sends a `POST` with a JSON body; reply with any `2xx` within 10 seconds to acknowledge it.
+
+<Sample name="event" />
+
+## Headers
+
+- `Sumz-Signature`: `t=<unix seconds>,v1=<hex HMAC-SHA256>`
+- `Sumz-Event-Id` and `Sumz-Event-Type`: the same as `id` and `type` in the body
+- `User-Agent`: `Sumz-Webhooks/1.0`
+
+<Sample name="signatureHeaders" />
+
+Before you trust a request, [verify its signature](/docs/webhooks/verify-signatures). The events you can subscribe to are listed in [Event types](/docs/webhooks/event-types).

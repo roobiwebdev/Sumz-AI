@@ -52,7 +52,7 @@ export function decryptSecret(stored: string): string {
  * WHAT:  Builds `Sumz-Signature: t=<unix>,v1=<hex>[,v1=<hex>]`, an HMAC-SHA256 of "<t>.<body>" per active secret.
  * WHY:   The timestamp in the signed string defeats replays; one v1 per secret lets receivers keep verifying
  *        with the old secret during the 24h rotation overlap.
- * WHERE: src/server/webhooks/deliver.ts; the verification guide on /docs/api mirrors it.
+ * WHERE: src/server/webhooks/deliver.ts; the guide at /docs/webhooks/verify-signatures mirrors it.
  */
 export function signatureHeader(body: string, secrets: string[], timestamp: number): string {
   const signed = `${timestamp}.${body}`;

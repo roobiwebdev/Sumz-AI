@@ -1,0 +1,46 @@
+---
+title: Quickstart
+description: Create an API key and summarize your first article in two minutes.
+---
+
+<Steps>
+<Step>
+
+### Create an API key
+
+Open the [Developers](/app/developers) page and create a key. Keys start with `sumz_live_` and are shown once, when you create them, so copy it now.
+
+Store it on your server as an environment variable:
+
+```bash
+export SUMZ_API_KEY="sumz_live_…"
+```
+
+</Step>
+<Step>
+
+### Summarize an article
+
+Send a link to `POST /v1/summaries`. Fetching and summarizing takes a few seconds.
+
+<Sample name="quickstart" />
+
+You get back a `summary` object: `content` holds the three sentences, one per line, and `sections` gives each with its label (Main point, Key facts, Why it matters).
+
+</Step>
+<Step>
+
+### Check your quota
+
+Each account can create <Fact name="dailyLimit" /> summaries a day, shared with the web app and the extension. `GET /v1/me` shows what's left.
+
+<Sample name="me" />
+
+</Step>
+</Steps>
+
+## Next steps
+
+- Retry safely with an [Idempotency-Key](/docs/guides/idempotency).
+- Handle [errors](/docs/guides/errors) by `type` and `code`.
+- Get [webhooks](/docs/webhooks) instead of polling.

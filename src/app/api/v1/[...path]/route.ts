@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 function notFound(request: Request): Response {
   const requestId = newRequestId();
   const path = new URL(request.url).pathname;
-  const error = new ApiError(404, "invalid_request_error", "route_not_found", `No route for ${request.method} ${path}. See /docs/api.`);
+  const error = new ApiError(404, "invalid_request_error", "route_not_found", `No route for ${request.method} ${path}. See /docs.`);
   return Response.json(error.toBody(requestId), { status: 404, headers: { "X-Request-Id": requestId } });
 }
 

@@ -1,0 +1,16 @@
+---
+title: Authentication
+description: Authenticate every request with a Bearer API key.
+---
+
+Authenticate with an API key in the `Authorization` header. Create and revoke keys on the [Developers](/app/developers) page. Keys start with `sumz_live_` and are shown once, when you create them.
+
+<Sample name="authHeader" />
+
+<Callout type="warn" title="Keep keys on your server">
+  Keys act as your account. Keep them on your server, never in browser or mobile code, and revoke any key that leaks.
+</Callout>
+
+A missing key returns `401 missing_api_key`; a wrong, revoked or expired key returns `401 invalid_api_key`. See [Errors](/docs/guides/errors).
+
+Each key has its own rate limit of <Fact name="ratePerMinute" /> requests per minute. See [Rate limits and quotas](/docs/guides/rate-limits).

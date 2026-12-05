@@ -81,6 +81,10 @@ const TARGET_GUIDES: Record<PromptTarget, TargetGuide> = {
   },
 };
 
+export function isPromptTarget(value: unknown): value is PromptTarget {
+  return typeof value === "string" && PROMPT_TARGETS.some((target) => target === value);
+}
+
 export function promptTargetLabel(target: PromptTarget): string {
   return TARGET_GUIDES[target].label;
 }
@@ -91,7 +95,7 @@ export function promptTargetLabel(target: PromptTarget): string {
  *        (auth, endpoints, response shapes, errors, limits, webhooks), with steps tuned per tool.
  * WHY:   Developers paste it into Claude Code, Codex, Cursor, Replit, Lovable, Bolt or v0 and get a correct,
  *        secure integration (key server-side, retries, idempotency, signature checks) on the first try.
- * WHERE: src/components/ui/copy-prompt-button.tsx (landing developers section, /docs/api, /app/developers).
+ * WHERE: src/components/ui/copy-prompt-button.tsx (landing developers section, /docs, /app/developers).
  */
 export function buildIntegrationPrompt(target: PromptTarget, baseUrl: string): string {
   const guide = TARGET_GUIDES[target];
@@ -113,7 +117,7 @@ export function buildIntegrationPrompt(target: PromptTarget, baseUrl: string): s
     `- API key: created at ${baseUrl}/app/developers (format \`sumz_live_…\`). Read it from the SUMZ_API_KEY`,
     `  environment variable. **Never expose it to the browser or commit it.** All calls go through the server.`,
     `- Auth header on every request: \`Authorization: Bearer $SUMZ_API_KEY\``,
-    `- Full OpenAPI 3.1 spec: ${baseUrl}/api/v1/openapi.json  ·  Docs: ${baseUrl}/docs/api`,
+    `- Full OpenAPI 3.1 spec: ${baseUrl}/api/v1/openapi.json  ·  Docs: ${baseUrl}/docs  ·  LLM-ready docs: ${baseUrl}/llms-full.txt`,
     ``,
     `## Endpoints`,
     `- \`POST /summaries\` body \`{"url": "https://…"}\` → 201 Summary. Send an \`Idempotency-Key\` header`,

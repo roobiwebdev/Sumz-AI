@@ -5,6 +5,19 @@ import { apiRegistry, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "./schemas";
 
 type JsonObject = Record<string, unknown>;
 
+/** One `x-codeSamples` entry (Redocly / Fumadocs OpenAPI extension). */
+export type OpenApiCodeSample = { id: string; lang: string; label: string; source: string };
+
+/** Extra content for documentation renderers; the public /api/v1/openapi.json passes none. */
+export type OpenApiDocumentOptions = {
+  codeSamples?: (operationId: string) => OpenApiCodeSample[];
+  responseExample?: (operationId: string) => unknown;
+};
+
+type DocsExtras = Required<OpenApiDocumentOptions>;
+
+const NO_DOCS_EXTRAS: DocsExtras = { codeSamples: () => [], responseExample: () => undefined };
+
 const ERROR_RESPONSES: Record<string, string> = {
   "400": "The request was malformed or a parameter is invalid.",
   "401": "The API key is missing, invalid or revoked.",
@@ -29,19 +42,20 @@ const RATE_HEADERS: JsonObject = {
  *        and the webhook events described under `webhooks`.
  * WHY:   Generated from the same schemas the routes validate with, so the spec can't drift; clients can
  *        feed it to code generators and Postman.
- * WHERE: GET /api/v1/openapi.json.
+ *        `options` lets the docs attach the hand-written request samples (`x-codeSamples`) and sample responses.
+ * WHERE: GET /api/v1/openapi.json, and the /docs API reference (src/server/docs/openapi.ts).
  */
-export function buildOpenApiDocument(baseUrl: string): JsonObject {
+export function buildOpenApiDocument(baseUrl: string, options: OpenApiDocumentOptions = {}): JsonObject {
   return {
     openapi: "3.1.0",
     info: {
       title: "Sumz AI API",
       version: "1.0.0",
-      description: "Summarize articles, read and delete summaries, and receive webhook events. Human docs: /docs/api.",
+      description: "Summarize articles, read and delete summaries, and receive webhook events. Human docs: /docs.",
     },
     servers: [{ url: `${baseUrl}/api` }],
     security: [{ bearerAuth: [] }],
-    paths: paths(),
+    paths: paths({ ...NO_DOCS_EXTRAS, ...options }),
     webhooks: webhooks(),
     components: {
       schemas: componentSchemas(),
@@ -77,7 +91,20 @@ function errorResponse(description: string): JsonObject {
   return { description, headers: { "X-Request-Id": RATE_HEADERS["X-Request-Id"] }, content: jsonContent(ref("Error")) };
 }
 
-function operation(input: { id: string; summary: string; description: string; ok: [string, string, string]; errors: string[]; extra?: JsonObject }): JsonObject {
+type OperationInput = { id: string; summary: string; description: string; ok: [string, string, string]; errors: string[]; extra?: JsonObject };
+
+function operationWith(extras: DocsExtras) {
+  return (input: OperationInput): JsonObject => {
+    const samples = extras.codeSamples(input.id);
+    return { ...operationObject(input, extras.responseExample(input.id)), ...(samples.length > 0 ? { "x-codeSamples": samples } : {}) };
+  };
+}
+
+function okContent(schemaId: string, example: unknown): JsonObject {
+  return { "application/json": { schema: ref(schemaId), ...(example === undefined ? {} : { example }) } };
+}
+
+function operationObject(input: OperationInput, example: unknown): JsonObject {
   const [status, description, schemaId] = input.ok;
   const errors = Object.fromEntries(input.errors.map((code) => [code, { $ref: `#/components/responses/Error${code}` }]));
   return {
@@ -85,18 +112,19 @@ function operation(input: { id: string; summary: string; description: string; ok
     summary: input.summary,
     description: input.description,
     ...input.extra,
-    responses: { [status]: { description, headers: RATE_HEADERS, content: jsonContent(ref(schemaId)) }, ...errors },
+    responses: { [status]: { description, headers: RATE_HEADERS, content: okContent(schemaId, example) }, ...errors },
   };
 }
 
 const idParam = { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } };
 
-function paths(): JsonObject {
+function paths(extras: DocsExtras): JsonObject {
+  const operation = operationWith(extras);
   return {
     "/v1/summaries": {
       post: operation({
         id: "createSummary",
-        summary: "Summarize an article",
+        summary: "Create a summary",
         description: "Fetches the URL, summarizes it in three sentences and saves it. Counts against the daily summary quota. Supports Idempotency-Key.",
         ok: ["201", "The new summary.", "Summary"],
         errors: ["400", "401", "409", "422", "429", "500", "503"],
@@ -122,7 +150,7 @@ function paths(): JsonObject {
       }),
     },
     "/v1/summaries/{id}": {
-      get: operation({ id: "getSummary", summary: "Retrieve a summary", description: "", ok: ["200", "The summary.", "Summary"], errors: ["401", "404", "429", "500"], extra: { parameters: [idParam] } }),
+      get: operation({ id: "getSummary", summary: "Retrieve a summary", description: "Returns one summary. Unknown ids and other accounts' summaries both return 404.", ok: ["200", "The summary.", "Summary"], errors: ["401", "404", "429", "500"], extra: { parameters: [idParam] } }),
       delete: operation({
         id: "deleteSummary",
         summary: "Delete a summary",
@@ -133,7 +161,7 @@ function paths(): JsonObject {
       }),
     },
     "/v1/me": {
-      get: operation({ id: "getMe", summary: "Retrieve the current account", description: "The account behind the key, with today's usage.", ok: ["200", "The account.", "Me"], errors: ["401", "429", "500"] }),
+      get: operation({ id: "getMe", summary: "Retrieve your account", description: "The account behind the key, with today's usage.", ok: ["200", "The account.", "Me"], errors: ["401", "429", "500"] }),
     },
   };
 }

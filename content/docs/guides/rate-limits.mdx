@@ -1,0 +1,22 @@
+---
+title: Rate limits and quotas
+description: A per-key request limit per minute, and a daily summary quota per account.
+---
+
+## Requests per minute
+
+Each API key may make **<Fact name="ratePerMinute" /> requests per minute**. Every authenticated response tells you where you stand:
+
+- `X-RateLimit-Limit`: requests allowed in the window
+- `X-RateLimit-Remaining`: requests left in this window
+- `X-RateLimit-Reset`: Unix time (seconds) when the window resets
+
+Over the limit you get `429 rate_limited` with a `Retry-After` header in seconds.
+
+<Sample name="rateLimited" />
+
+## Daily summary quota
+
+Separately, creating summaries counts against your account's daily quota (<Fact name="dailyLimit" /> per day, shared with the web app and extension). When it runs out, `POST /v1/summaries` returns `429 quota_exceeded` with `Retry-After` set to midnight UTC.
+
+We use 429 rather than 402 because no payment unlocks more today: back off and retry tomorrow. Check what's left with [`GET /v1/me`](/docs/api-reference/me). Deleting a summary doesn't give quota back.
