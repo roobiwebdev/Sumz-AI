@@ -81,6 +81,10 @@ const TARGET_GUIDES: Record<PromptTarget, TargetGuide> = {
   },
 };
 
+export function isPromptTarget(value: unknown): value is PromptTarget {
+  return typeof value === "string" && PROMPT_TARGETS.some((target) => target === value);
+}
+
 export function promptTargetLabel(target: PromptTarget): string {
   return TARGET_GUIDES[target].label;
 }
