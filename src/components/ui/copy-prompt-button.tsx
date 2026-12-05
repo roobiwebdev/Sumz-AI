@@ -4,19 +4,13 @@ import { Check, ChevronDown, ClipboardCopy, FileJson, Sparkles, Terminal, type L
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
 import { buildCurlCommand, buildIntegrationPrompt, promptTargetLabel, type PromptTarget } from "@/lib/integration-prompt";
+import { AgentLogo } from "./agent-logos";
 import { useCopy } from "./copy-button";
 
-type MenuItem = { id: string; label: string; text: string; icon?: LucideIcon; mark?: string };
+type AgentTarget = Exclude<PromptTarget, "generic">;
+type MenuItem = { id: string; label: string; text: string; icon?: LucideIcon; agent?: AgentTarget };
 
-const AGENT_TARGETS: { target: Exclude<PromptTarget, "generic">; mark: string }[] = [
-  { target: "claude-code", mark: "CC" },
-  { target: "codex", mark: "Cx" },
-  { target: "cursor", mark: "Cu" },
-  { target: "replit", mark: "Re" },
-  { target: "lovable", mark: "Lo" },
-  { target: "bolt", mark: "Bo" },
-  { target: "v0", mark: "v0" },
-];
+const AGENT_TARGETS: AgentTarget[] = ["claude-code", "codex", "cursor", "replit", "lovable", "bolt", "v0"];
 
 function buildMenu(baseUrl: string): { copy: MenuItem[]; agents: MenuItem[] } {
   return {
@@ -25,10 +19,10 @@ function buildMenu(baseUrl: string): { copy: MenuItem[]; agents: MenuItem[] } {
       { id: "curl", label: "Copy cURL command", icon: Terminal, text: buildCurlCommand(baseUrl) },
       { id: "openapi", label: "Copy OpenAPI URL", icon: FileJson, text: `${baseUrl}/api/v1/openapi.json` },
     ],
-    agents: AGENT_TARGETS.map(({ target, mark }) => ({
+    agents: AGENT_TARGETS.map((target) => ({
       id: target,
       label: promptTargetLabel(target),
-      mark,
+      agent: target,
       text: buildIntegrationPrompt(target, baseUrl),
     })),
   };
@@ -153,13 +147,11 @@ function MenuRow({ item, copied, onSelect }: { item: MenuItem; copied: boolean; 
       onClick={() => onSelect(item)}
       className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm outline-none hover:bg-surface-raised focus-visible:bg-surface-raised"
     >
-      {Icon ? (
-        <Icon className="size-4 text-muted" aria-hidden />
-      ) : (
-        <span aria-hidden className="inline-flex size-5 items-center justify-center rounded-md border border-border bg-surface-raised font-mono text-[9px] font-bold text-brand">
-          {item.mark}
-        </span>
-      )}
+      {item.agent ? (
+        <AgentLogo target={item.agent} className="size-5 shrink-0 text-foreground" />
+      ) : Icon ? (
+        <Icon className="size-5 shrink-0 p-0.5 text-muted" aria-hidden />
+      ) : null}
       <span className="flex-1">{item.label}</span>
       {copied ? <Check className="size-4 text-success" aria-hidden /> : null}
     </button>
