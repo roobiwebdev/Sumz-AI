@@ -1,0 +1,10 @@
+---
+title: Pagination
+description: Page through lists newest first with a stable cursor.
+---
+
+List endpoints return newest first in pages of `limit` items (default <Fact name="defaultPageSize" />, max <Fact name="maxPageSize" />). When `has_more` is true, pass `next_cursor` back as `cursor` to get the next page. Cursors are stable: summaries created while you page through don't shift or duplicate results.
+
+<Sample name="list" />
+
+`next_cursor` is `null` on the last page. See [List summaries](/docs/api-reference/list-summaries) for the full schema.

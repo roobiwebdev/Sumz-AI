@@ -1,0 +1,10 @@
+---
+title: Event types
+description: The events an endpoint can subscribe to.
+---
+
+Each endpoint subscribes to some or all of these events. The body is always an `event` object whose `data` holds the event's subject, such as the summary for `summary.*` events.
+
+<EventTypes />
+
+Every summary channel fires `summary.created`: the web app, the API, the browser extension and bulk imports.

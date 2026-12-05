@@ -13,7 +13,7 @@ const LINKS = [
   { href: "/#product", label: "Product" },
   { href: "/#chat", label: "Chat" },
   { href: "/extension", label: "Extension" },
-  { href: "/docs/api", label: "API" },
+  { href: "/docs", label: "API" },
   { href: "/#pricing", label: "Pricing" },
 ] as const;
 

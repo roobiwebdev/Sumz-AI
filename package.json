@@ -12,7 +12,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "auth:generate": "npx @better-auth/cli@latest generate --config src/server/auth.ts --output src/db/schema/auth.ts --yes"
+    "auth:generate": "npx @better-auth/cli@latest generate --config src/server/auth.ts --output src/db/schema/auth.ts --yes",
+    "postinstall": "fumadocs-mdx"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.109",
@@ -24,6 +25,10 @@
     "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "fast-xml-parser": "^5.12.1",
+    "fumadocs-core": "^16.19.11",
+    "fumadocs-mdx": "^15.6.6",
+    "fumadocs-openapi": "^12.6.11",
+    "fumadocs-ui": "^16.19.11",
     "linkedom": "^0.18.15",
     "lucide-react": "^1.68.0",
     "motion": "^14.9.1",
@@ -36,6 +41,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.4",
+    "@types/mdx": "^2.0.14",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

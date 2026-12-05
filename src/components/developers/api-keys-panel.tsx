@@ -34,7 +34,7 @@ export function ApiKeysPanel({ keys }: { keys: ApiKeyView[] }) {
           </h2>
           <p className="mt-1 text-sm text-muted">
             Send a key as <code className="font-mono text-[0.85em] text-foreground">Authorization: Bearer &lt;key&gt;</code>. See the{" "}
-            <Link href="/docs/api#authentication" className="text-brand underline-offset-4 hover:underline">
+            <Link href="/docs/authentication" className="text-brand underline-offset-4 hover:underline">
               authentication docs
             </Link>
             .

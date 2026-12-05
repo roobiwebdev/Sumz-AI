@@ -1,0 +1,25 @@
+---
+title: Errors
+description: Every failure returns the same JSON shape, so you can branch on type and code.
+---
+
+Successful calls return `2xx`. Anything else returns the same JSON shape, so you can branch on `type` and `code` rather than parsing messages.
+
+<Sample name="error" />
+
+Every response, success or failure, carries an `X-Request-Id` header that matches `error.request_id`. Quote it when you contact us.
+
+## Status codes
+
+| Status | Type | Codes | Meaning |
+| --- | --- | --- | --- |
+| `400` | `invalid_request_error` | `parameter_invalid`, `invalid_json` | A parameter is missing or malformed. `param` names it. |
+| `401` | `authentication_error` | `missing_api_key`, `invalid_api_key` | No key, or the key is wrong, revoked or expired. |
+| `404` | `invalid_request_error` | `resource_missing`, `route_not_found` | The object doesn't exist or isn't yours. |
+| `409` | `idempotency_error` | `idempotency_key_in_use` | The first request with this key is still running. |
+| `422` | `invalid_request_error` | `unsafe_url`, `fetch_failed`, `not_html`, `no_text`, `empty_summary` | The link can't be read or summarized. Retrying the same URL won't help. |
+| `422` | `idempotency_error` | `idempotency_key_reused` | The key was already used with a different body. |
+| `429` | `rate_limit_error` | `rate_limited` | Over the per-minute limit. Wait for `Retry-After`. |
+| `429` | `rate_limit_error` | `quota_exceeded` | Daily summary quota used up. `Retry-After` points at midnight UTC. |
+| `500` | `api_error` | `internal_error` | Our fault. Retry with backoff and quote the `request_id`. |
+| `503` | `api_error` | `ai_busy`, `ai_unavailable`, `not_configured` | The AI provider is unavailable. Safe to retry after `Retry-After`. |

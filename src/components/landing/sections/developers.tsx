@@ -8,7 +8,7 @@ import { Reveal } from "../reveal";
 /**
  * SOURCE OF TRUTH KEYWORDS: Developers section, API teaser, curl example, POST /api/v1/summaries, webhooks, OpenAPI
  * WHAT:  The landing's developer pitch: what the public API offers and the real quickstart request.
- * WHY:   The code sample comes from apiExamples(), the same source as /docs/api, so it never drifts.
+ * WHY:   The code sample comes from apiExamples(), the same source as the /docs pages, so it never drifts.
  * WHERE: src/app/page.tsx.
  */
 export function Developers({ baseUrl, requestsPerMinute, signedIn }: { baseUrl: string; requestsPerMinute: number; signedIn: boolean }) {
@@ -39,7 +39,7 @@ export function Developers({ baseUrl, requestsPerMinute, signedIn }: { baseUrl: 
           </ul>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <CopyPromptButton baseUrl={baseUrl} />
-            <ButtonLink href="/docs/api" variant="outline">
+            <ButtonLink href="/docs" variant="outline">
               Read the API docs
             </ButtonLink>
             <ButtonLink href={signedIn ? "/app/developers" : "/sign-up"} variant="ghost">

@@ -29,7 +29,7 @@ export function WebhooksPanel({ endpoints, maxEndpoints }: { endpoints: Endpoint
       description={
         <>
           Get a signed HTTPS POST when something happens in your account.{" "}
-          <Link href="/docs/api#webhook-signatures" className="text-brand underline-offset-4 hover:underline">
+          <Link href="/docs/webhooks/verify-signatures" className="text-brand underline-offset-4 hover:underline">
             Verify signatures
           </Link>{" "}
           before trusting a payload.
